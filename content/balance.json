@@ -36,7 +36,7 @@
     "levelUpTimeoutMs": 10000,
     "timeScale": 0.8,
     "fastForward": 2,
-    "movementScale": 0.75,
+    "movementScale": 0.675,
     "earlyEnemyPace": {
       "factor": 0.8,
       "fullAtSecond": 120

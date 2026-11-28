@@ -49,7 +49,7 @@
       "atSecond": 72,
       "spawnIntervalMs": 130,
       "hpMultiplier": 1.07,
-      "speedMultiplier": 1.05,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "ghoul",
@@ -65,7 +65,7 @@
       "atSecond": 148,
       "spawnIntervalMs": 104,
       "hpMultiplier": 1.41,
-      "speedMultiplier": 1.1,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "ghoul",
@@ -85,7 +85,7 @@
       "atSecond": 220,
       "spawnIntervalMs": 87,
       "hpMultiplier": 1.84,
-      "speedMultiplier": 1.15,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "ghoul",
@@ -109,7 +109,7 @@
       "atSecond": 296,
       "spawnIntervalMs": 49,
       "hpMultiplier": 2.83,
-      "speedMultiplier": 1.16,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "ghoul",
@@ -137,7 +137,7 @@
       "atSecond": 368,
       "spawnIntervalMs": 41,
       "hpMultiplier": 4.35,
-      "speedMultiplier": 1.18,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "ghoul",
@@ -165,7 +165,7 @@
       "atSecond": 444,
       "spawnIntervalMs": 34,
       "hpMultiplier": 5.88,
-      "speedMultiplier": 1.2,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "ghoul",
@@ -193,7 +193,7 @@
       "atSecond": 480,
       "spawnIntervalMs": 900,
       "hpMultiplier": 6.13,
-      "speedMultiplier": 1.2,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "ghoul",

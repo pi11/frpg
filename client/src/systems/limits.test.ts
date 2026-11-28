@@ -22,7 +22,7 @@ describe('limits', () => {
     expect(enemyPace(run, 500)).toBeCloseTo(0.75);
     // Content: every moving thing is 25 % slower than before, enemies even more at first.
     const balance = getCatalog().balance.run;
-    expect(balance.movementScale).toBe(0.75);
+    expect(balance.movementScale).toBe(0.675);
     expect(enemyPace(balance, 0)).toBeLessThan(balance.movementScale);
   });
 });

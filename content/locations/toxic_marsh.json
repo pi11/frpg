@@ -58,7 +58,7 @@
       "atSecond": 72,
       "spawnIntervalMs": 159,
       "hpMultiplier": 2.09,
-      "speedMultiplier": 1.05,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "glow_slime",
@@ -82,7 +82,7 @@
       "atSecond": 148,
       "spawnIntervalMs": 128,
       "hpMultiplier": 2.67,
-      "speedMultiplier": 1.1,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "glow_slime",
@@ -111,7 +111,7 @@
       "atSecond": 220,
       "spawnIntervalMs": 107,
       "hpMultiplier": 3.56,
-      "speedMultiplier": 1.15,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "glow_slime",
@@ -140,7 +140,7 @@
       "atSecond": 296,
       "spawnIntervalMs": 64,
       "hpMultiplier": 4.93,
-      "speedMultiplier": 1.15,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "glow_slime",
@@ -169,7 +169,7 @@
       "atSecond": 368,
       "spawnIntervalMs": 48,
       "hpMultiplier": 7.51,
-      "speedMultiplier": 1.18,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "glow_slime",
@@ -198,7 +198,7 @@
       "atSecond": 444,
       "spawnIntervalMs": 40,
       "hpMultiplier": 9.88,
-      "speedMultiplier": 1.2,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "glow_slime",
@@ -227,7 +227,7 @@
       "atSecond": 480,
       "spawnIntervalMs": 950,
       "hpMultiplier": 10.3,
-      "speedMultiplier": 1.2,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "glow_slime",

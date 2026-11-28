@@ -58,7 +58,7 @@
       "atSecond": 72,
       "spawnIntervalMs": 159,
       "hpMultiplier": 4.39,
-      "speedMultiplier": 1.05,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "polar_wolf",
@@ -82,7 +82,7 @@
       "atSecond": 148,
       "spawnIntervalMs": 128,
       "hpMultiplier": 5.61,
-      "speedMultiplier": 1.1,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "polar_wolf",
@@ -111,7 +111,7 @@
       "atSecond": 220,
       "spawnIntervalMs": 107,
       "hpMultiplier": 7.47,
-      "speedMultiplier": 1.15,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "polar_wolf",
@@ -140,7 +140,7 @@
       "atSecond": 296,
       "spawnIntervalMs": 64,
       "hpMultiplier": 10.36,
-      "speedMultiplier": 1.15,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "polar_wolf",
@@ -169,7 +169,7 @@
       "atSecond": 368,
       "spawnIntervalMs": 48,
       "hpMultiplier": 15.77,
-      "speedMultiplier": 1.18,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "polar_wolf",
@@ -198,7 +198,7 @@
       "atSecond": 444,
       "spawnIntervalMs": 40,
       "hpMultiplier": 20.75,
-      "speedMultiplier": 1.2,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "polar_wolf",
@@ -227,7 +227,7 @@
       "atSecond": 480,
       "spawnIntervalMs": 950,
       "hpMultiplier": 21.64,
-      "speedMultiplier": 1.2,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "polar_wolf",

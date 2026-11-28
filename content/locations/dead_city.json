@@ -60,7 +60,7 @@
       "atSecond": 72,
       "spawnIntervalMs": 145,
       "hpMultiplier": 2.06,
-      "speedMultiplier": 1.05,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "wild_dog",
@@ -81,7 +81,7 @@
       "atSecond": 148,
       "spawnIntervalMs": 118,
       "hpMultiplier": 2.65,
-      "speedMultiplier": 1.1,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "wild_dog",
@@ -106,7 +106,7 @@
       "atSecond": 220,
       "spawnIntervalMs": 97,
       "hpMultiplier": 3.53,
-      "speedMultiplier": 1.15,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "wild_dog",
@@ -135,7 +135,7 @@
       "atSecond": 296,
       "spawnIntervalMs": 57,
       "hpMultiplier": 4.93,
-      "speedMultiplier": 1.15,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "wild_dog",
@@ -164,7 +164,7 @@
       "atSecond": 368,
       "spawnIntervalMs": 45,
       "hpMultiplier": 7.62,
-      "speedMultiplier": 1.18,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "wild_dog",
@@ -193,7 +193,7 @@
       "atSecond": 444,
       "spawnIntervalMs": 36,
       "hpMultiplier": 10.12,
-      "speedMultiplier": 1.2,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "wild_dog",
@@ -222,7 +222,7 @@
       "atSecond": 480,
       "spawnIntervalMs": 900,
       "hpMultiplier": 10.56,
-      "speedMultiplier": 1.2,
+      "speedMultiplier": 1,
       "enemies": [
         {
           "id": "wild_dog",
