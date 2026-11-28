@@ -1,9 +1,9 @@
 {
   "id": "boss_blitz_x200",
   "name": "Молниеносный",
-  "description": "Убить босса на скорости ×2 быстрее чем за 55 секунд",
+  "description": "Убить босса на сложности ×2 быстрее чем за 55 секунд",
   "hidden": true,
-  "emeralds": 15,
+  "emeralds": 19,
   "condition": {
     "type": "reported",
     "event": "bossFast",

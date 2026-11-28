@@ -47,7 +47,7 @@ export class ChestScene extends Phaser.Scene {
     this.closing = false;
     const layout = layoutOf(this);
     const { cx, cy, width, height } = layout;
-    const { granted, caps, short } = (this.scene.get('Run') as RunScene).chest;
+    const { granted, caps, maxed } = (this.scene.get('Run') as RunScene).chest;
     this.caps = caps;
     this.add.rectangle(cx, cy, width, height, 0x030805, 0.88);
     this.glow = this.add.sprite(cx, cy, ATLAS, 'fx/ray').setScale(3).setAlpha(0);
@@ -58,10 +58,8 @@ export class ChestScene extends Phaser.Scene {
       this.add.image(cx - 26, height - 48, ATLAS, 'ui/cap').setVisible(false),
       this.add.text(cx - 14, height - 52, `+${caps} МОНЕТ`, textStyle(8, COLORS.warn)).setVisible(false),
     ];
-    if (!granted.length && short) {
-      // A supply crate past its limit is not about the build: say so, not «everything is maxed».
-      const text = short === 'limit' ? 'УЛУЧШЕНИЯ ИЗ ЯЩИКОВ\nНА ЭТОТ ЗАБЕГ КОНЧИЛИСЬ' : 'ВСЁ УЖЕ НА МАКСИМУМЕ';
-      this.footer.push(this.add.text(cx, cy - 5, text, textStyle(8, COLORS.dim, { align: 'center' }))
+    if (!granted.length && maxed) {
+      this.footer.push(this.add.text(cx, cy - 5, 'ВСЁ УЖЕ НА МАКСИМУМЕ', textStyle(8, COLORS.dim, { align: 'center' }))
         .setOrigin(0.5).setVisible(false));
     }
     this.hint = this.add.text(cx, height - 20, 'ПРОБЕЛ ИЛИ КАСАНИЕ — ПРОПУСТИТЬ', textStyle(8, COLORS.dim))

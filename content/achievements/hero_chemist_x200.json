@@ -1,9 +1,9 @@
 {
   "id": "hero_chemist_x200",
   "name": "Ускоренная реакция",
-  "description": "Победить любого босса на скорости ×2 за Плесень",
+  "description": "Победить любого босса на сложности ×2 за Плесень",
   "hidden": false,
-  "emeralds": 8,
+  "emeralds": 10,
   "condition": {
     "type": "victory",
     "speed": 200,

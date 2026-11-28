@@ -48,20 +48,13 @@ export const ChestParamsSchema = z.object({
   caps: Range,
   /** Caps for each upgrade the chest could not give because everything is at its maximum. */
   capsPerMissing: Range.default([0, 0]),
-  /**
-   * How many chests of this kind give upgrades in one run; later ones pay `capsPerMissing`
-   * for every upgrade instead. No limit when left out.
-   */
-  itemsPerRun: z.number().int().nonnegative().optional(),
 }).strict();
 /** Opens a chest: luck pushes the roll towards the maximum number of upgrades. */
 export class ChestEffect implements PickupEffect<z.infer<typeof ChestParamsSchema>> {
   readonly paramsSchema = ChestParamsSchema;
   apply(context: PickupContext, params: z.infer<typeof ChestParamsSchema>, pickupId: string): void {
     const roll = Math.min(0.999999, context.rng() * (1 + Math.max(0, context.luck())));
-    const rolled = rollRange(params.items, roll);
-    const spent = params.itemsPerRun !== undefined && context.chestsOpened(pickupId) >= params.itemsPerRun;
-    context.openChest(pickupId, rolled, spent ? 0 : rolled, rollRange(params.caps, context.rng()),
+    context.openChest(pickupId, rollRange(params.items, roll), rollRange(params.caps, context.rng()),
       rollRange(params.capsPerMissing, context.rng()));
   }
 }

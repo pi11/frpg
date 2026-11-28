@@ -102,6 +102,27 @@ describe('shared content catalog', () => {
       .toBe(balance.run.maxHeavyWeapons);
   });
 
+  it('every hero starts with 2 perk slots and reaches the limits only with shelter upgrades', () => {
+    const { heroes, upgrades, balance } = getCatalog();
+    const bought = (stat: string): number => Object.values(upgrades)
+      .filter((upgrade) => upgrade.stat === stat).reduce((sum, upgrade) => sum + upgrade.perLevel * upgrade.maxLevel, 0);
+    expect([balance.run.maxWeapons, balance.run.maxHeavyWeapons, balance.run.maxPassives]).toEqual([4, 1, 5]);
+    for (const hero of Object.values(heroes)) {
+      expect(hero.baseStats.passiveSlots, hero.id).toBe(2);
+      expect(hero.baseStats.weaponSlots + bought('weaponSlots'), hero.id).toBe(balance.run.maxWeapons);
+      expect(hero.baseStats.passiveSlots + bought('passiveSlots'), hero.id).toBe(balance.run.maxPassives);
+    }
+  });
+
+  it('makes each difficulty level harder than the previous one', () => {
+    const { speeds } = getCatalog().balance;
+    expect(speeds[0]).toMatchObject({ percent: 100, enemyHp: 1, enemyDamage: 1 });
+    speeds.slice(1).forEach((level, index) => {
+      expect(level.enemyHp).toBeGreaterThan(speeds[index]!.enemyHp);
+      expect(level.enemyDamage).toBeGreaterThan(speeds[index]!.enemyDamage);
+    });
+  });
+
   it('rejects a heavy weapon with evolutions or a starting weapon sold for emeralds', () => {
     const find = (name: string): string => Object.keys(rawFiles).find((path) => path.endsWith(name))!;
     const railPath = find('rail_gun.json');

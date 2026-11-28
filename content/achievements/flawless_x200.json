@@ -1,9 +1,9 @@
 {
   "id": "flawless_x200",
   "name": "Ни царапины на перемотке",
-  "description": "Победить босса на скорости ×2, ни разу не получив урона",
+  "description": "Победить босса на сложности ×2, ни разу не получив урона",
   "hidden": true,
-  "emeralds": 30,
+  "emeralds": 38,
   "condition": {
     "type": "reported",
     "event": "flawless",

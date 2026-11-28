@@ -58,6 +58,7 @@
       "guaranteed": [
         "supply_crate"
       ],
+      "guaranteedChance": 0.1,
       "ambush": {
         "count": 39,
         "when": "choose"

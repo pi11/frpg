@@ -229,7 +229,7 @@ export function validateContent(files: Record<string, unknown>): Catalog {
     const speed = condition.type === 'victory' ? condition.speed
       : condition.type === 'account' ? 100 : condition.minSpeed ?? 100;
     if (!balance.speeds.some((item) => item.percent === speed)) {
-      throw new Error(`achievement ${achievement.id}: no game speed ${speed}`);
+      throw new Error(`achievement ${achievement.id}: no difficulty ${speed}`);
     }
     if (condition.type === 'victory') {
       const unknown = [...condition.locations.filter((id) => !locations[id]),

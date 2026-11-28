@@ -1,9 +1,9 @@
 {
   "id": "legend_marksman",
   "name": "Легенда Мертвоземья: Ласка",
-  "description": "Победить всех трёх боссов на скорости ×2 за Ласку",
+  "description": "Победить всех трёх боссов на сложности ×2 за Ласку",
   "hidden": true,
-  "emeralds": 20,
+  "emeralds": 25,
   "condition": {
     "type": "victory",
     "speed": 200,

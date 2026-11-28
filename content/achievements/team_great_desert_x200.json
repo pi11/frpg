@@ -1,9 +1,9 @@
 {
   "id": "team_great_desert_x200",
   "name": "Сборная на форсаже: Великая пустыня",
-  "description": "Победить Песчаного левиафана на скорости ×2 каждым героем",
+  "description": "Победить Песчаного левиафана на сложности ×2 каждым героем",
   "hidden": true,
-  "emeralds": 40,
+  "emeralds": 50,
   "condition": {
     "type": "victory",
     "speed": 200,

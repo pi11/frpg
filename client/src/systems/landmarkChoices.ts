@@ -16,22 +16,15 @@ function seconds(ms: number): string {
   return String(Math.round(ms / 100) / 10).replace('.', ',');
 }
 
-/** True when a chest pickup has a per-run limit of upgrades and the run has used it up. */
-export function chestSpent(pickup: Catalog['pickups'][string] | undefined, opened: number): boolean {
-  if (pickup?.effect.type !== 'chest') return false;
-  const { itemsPerRun } = pickup.effect.params as { itemsPerRun?: number };
-  return itemsPerRun !== undefined && opened >= itemsPerRun;
+function percent(chance: number): string {
+  return `${String(Math.round(chance * 1000) / 10).replace('.', ',')}\u00a0%`;
 }
 
-/** `opened` tells how many chests of a pickup the run opened, for chests with a limit. */
-export function choiceCard(choice: LandmarkChoice, caps: number, pickups: Catalog['pickups'],
-  opened: (pickupId: string) => number = () => 0): ChoiceCard {
+export function choiceCard(choice: LandmarkChoice, caps: number, pickups: Catalog['pickups']): ChoiceCard {
   const [low, high] = choice.rolls;
   const range = low === high ? String(low) : `${low}–${high}`;
-  const extra = choice.guaranteed.map((id) => {
-    const name = (pickups[id]?.name ?? id).toLowerCase();
-    return chestSpent(pickups[id], opened(id)) ? `${name} (только монеты)` : name;
-  });
+  const chance = choice.guaranteedChance < 1 ? ` (шанс ${percent(choice.guaranteedChance)})` : '';
+  const extra = choice.guaranteed.map((id) => `${(pickups[id]?.name ?? id).toLowerCase()}${chance}`);
   const enemies = (count: number): string => `${count} ${plural(count, 'враг', 'врага', 'врагов')}`;
   const lines = [
     choice.caps ? `Цена: ${choice.caps} монет` : 'Бесплатно',

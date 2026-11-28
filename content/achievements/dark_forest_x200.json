@@ -1,9 +1,9 @@
 {
   "id": "dark_forest_x200",
   "name": "Лесной пожар",
-  "description": "Победить Хозяина леса на скорости ×2",
+  "description": "Победить Хозяина леса на сложности ×2",
   "hidden": false,
-  "emeralds": 17,
+  "emeralds": 21,
   "condition": {
     "type": "victory",
     "speed": 200,

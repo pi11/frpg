@@ -210,7 +210,8 @@ export type PickupDefinition = z.infer<typeof PickupSchema>;
  */
 /**
  * One card of a landmark's choice. `caps` is paid once when it is chosen; `holdMs` 0 gives the
- * reward at once. The rewards roll from the landmark's own list; `guaranteed` pickups come on top.
+ * reward at once. The rewards roll from the landmark's own list; `guaranteed` pickups come on top,
+ * all of them together with `guaranteedChance` (always by default).
  */
 export const LandmarkChoiceSchema = z.object({
   id: z.enum(['careful', 'risky', 'buy']),
@@ -220,6 +221,7 @@ export const LandmarkChoiceSchema = z.object({
   holdMs: z.number().nonnegative(),
   rolls: RangeSchema,
   guaranteed: z.array(IdSchema).default([]),
+  guaranteedChance: z.number().gt(0).max(1).default(1),
   /** Enemies from the current wave: right after the choice, or when the reward is given. */
   ambush: z.object({ count: z.number().int().positive(), when: z.enum(['choose', 'complete']) }).strict().optional(),
 }).strict();
@@ -582,11 +584,17 @@ export const BalanceSchema = z.object({
     /** Shorter runs do not count for the `runs` quest. */
     minRunSeconds: z.number().int().nonnegative(),
   }).strict(),
-  /** Game speeds in percent; each next one opens after a boss win at the previous one. */
+  /**
+   * Difficulty levels in percent (kept under the old name «speeds»: profiles, runs and
+   * achievements store the percent); each next one opens after a boss win at the previous one.
+   */
   speeds: z.array(z.object({
     percent: z.number().int().min(100),
-    /** Once per location, for the first boss win at this speed. */
+    /** Once per location, for the first boss win at this difficulty. */
     firstWinEmeralds: z.number().int().nonnegative(),
+    /** Enemy HP and the damage they deal are multiplied by these. */
+    enemyHp: z.number().positive(),
+    enemyDamage: z.number().positive(),
   }).strict()).min(1),
   xp: z.object({ base: z.number().positive(), growth: z.number().positive() }).strict(),
   reward: z.object({

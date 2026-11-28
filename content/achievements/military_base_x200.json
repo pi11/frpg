@@ -1,9 +1,9 @@
 {
   "id": "military_base_x200",
   "name": "Блицкриг",
-  "description": "Победить Стального генерала на скорости ×2",
+  "description": "Победить Стального генерала на сложности ×2",
   "hidden": false,
-  "emeralds": 16,
+  "emeralds": 20,
   "condition": {
     "type": "victory",
     "speed": 200,

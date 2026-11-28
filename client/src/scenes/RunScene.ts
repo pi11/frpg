@@ -32,7 +32,7 @@ import {
 import type { ResultData } from './ResultScene';
 
 export interface RunView {
-  /** Game speed, 1 = normal. */
+  /** Difficulty chosen in the shelter, 1 = normal (named speed for the run API). */
   speed: number;
   hp: number;
   maxHp: number;
@@ -89,11 +89,8 @@ export interface ChestData {
   name: string;
   granted: UpgradeChoice[];
   caps: number;
-  /**
-   * Why some upgrades became coins: the run's limit of this chest (supply crates) or nothing
-   * left to upgrade. Null when every upgrade was given.
-   */
-  short: 'limit' | 'maxed' | null;
+  /** Some upgrades became coins because nothing was left to upgrade. */
+  maxed: boolean;
 }
 
 export interface RunData {
@@ -243,9 +240,7 @@ export class RunScene extends Phaser.Scene {
     rerolls: 0, revives: 0, buffs: [], emeralds: 0, toast: '', objective: '', tempo: 1,
   };
   choices: UpgradeChoice[] = [];
-  chest: ChestData = { name: '', granted: [], caps: 0, short: null };
-  /** Chests opened in this run by pickup id, for chests with a per-run limit of upgrades. */
-  private readonly chestsOpened = new Map<string, number>();
+  chest: ChestData = { name: '', granted: [], caps: 0, maxed: false };
   /** Factor of enemy velocities this frame: movementScale, lower at the start (earlyEnemyPace). */
   private enemyPace = 1;
 
@@ -370,7 +365,6 @@ export class RunScene extends Phaser.Scene {
     this.rng = new Rng(data.seed);
     this.weapons = new Map([[hero.startingWeapon, this.newWeaponState()]]);
     this.ownedPassives = new Map();
-    this.chestsOpened.clear();
     this.enemyPace = enemyPace(this.catalog.balance.run, 0);
     this.shelterUpgrades = { ...data.upgrades };
     this.boosts = (data.boosts ?? []).flatMap((id) => this.catalog.boosts[id] ?? []);
@@ -658,8 +652,7 @@ export class RunScene extends Phaser.Scene {
         this.damageInRadius(center, radius, damage);
       },
       addCaps: (amount) => { this.view.caps += amount; },
-      openChest: (id, slots, items, caps, perMissing) => this.openChest(id, slots, items, caps, perMissing),
-      chestsOpened: (id) => this.chestsOpened.get(id) ?? 0,
+      openChest: (id, items, caps, perMissing) => this.openChest(id, items, caps, perMissing),
       addBuff: (id, stat, amount, durationMs) => {
         const lasts = durationMs * (1 + this.stat('buffDuration'));
         this.buffs.set(id, { stat, amount, until: this.elapsedMs + lasts, durationMs: lasts });
@@ -742,11 +735,17 @@ export class RunScene extends Phaser.Scene {
   }
 
   /**
-   * Game time per wall-clock time: the chosen speed times the calm base pace, times the fast
-   * forward the player switched on (it does not change the speed a win counts for).
+   * Game time per wall-clock time: the calm base pace times the fast forward the player switched
+   * on. The difficulty chosen in the shelter does not change the pace.
    */
   private timeScale(): number {
-    return this.view.speed * this.catalog.balance.run.timeScale * this.view.tempo;
+    return this.catalog.balance.run.timeScale * this.view.tempo;
+  }
+
+  /** The difficulty level chosen in the shelter (view.speed keeps its percent / 100). */
+  private get difficulty(): { enemyHp: number; enemyDamage: number } {
+    const percent = Math.round(this.view.speed * 100);
+    return this.catalog.balance.speeds.find((item) => item.percent === percent) ?? { enemyHp: 1, enemyDamage: 1 };
   }
 
   get fastForward(): number {
@@ -1056,7 +1055,8 @@ export class RunScene extends Phaser.Scene {
     sprite.setVelocity(0, 0).setDepth(definition.role === 'normal' ? 0 : 6);
     const speed = definition.role === 'normal' ? this.currentWave().speedMultiplier : 1;
     const mob = sprite.getData('mob') as SpriteMob;
-    mob.reset(definition, definition.stats.hp * multiplier * this.catalog.balance.run.enemyHpMultiplier, speed);
+    mob.reset(definition, definition.stats.hp * multiplier * this.catalog.balance.run.enemyHpMultiplier
+      * this.difficulty.enemyHp, speed);
     if (definition.role !== 'normal') mob.lossBudget = mob.maxHp * this.maxLoss(definition);
     const walk = animationKey(definition.sprite, 'walk');
     // A frozen enemy dies with its animation paused; the pooled sprite must start clean.
@@ -1879,8 +1879,7 @@ export class RunScene extends Phaser.Scene {
     if (!landmark?.definition.choices) return null;
     return {
       name: landmark.definition.name,
-      cards: landmark.definition.choices.map((choice) => choiceCard(choice, this.view.caps, this.catalog.pickups,
-        (id) => this.chestsOpened.get(id) ?? 0)),
+      cards: landmark.definition.choices.map((choice) => choiceCard(choice, this.view.caps, this.catalog.pickups)),
     };
   }
 
@@ -1938,8 +1937,9 @@ export class RunScene extends Phaser.Scene {
       this.spawnPickup(reward.pickup, landmark.x + Math.cos(angle) * REWARD_RING,
         landmark.y + Math.sin(angle) * REWARD_RING);
     }
-    (choice?.guaranteed ?? []).forEach((pickup, index) => {
-      this.spawnPickup(pickup, landmark.x + (index - (choice!.guaranteed.length - 1) / 2) * 18, landmark.y - REWARD_RING);
+    const extras = choice && this.rng.next() < choice.guaranteedChance ? choice.guaranteed : [];
+    extras.forEach((pickup, index) => {
+      this.spawnPickup(pickup, landmark.x + (index - (extras.length - 1) / 2) * 18, landmark.y - REWARD_RING);
     });
     const ambush = choice ? (choice.ambush?.when === 'complete' ? choice.ambush.count : 0) : definition.ambush?.count ?? 0;
     if (ambush) this.ambush(ambush);
@@ -2287,8 +2287,7 @@ export class RunScene extends Phaser.Scene {
   }
 
   /** Chest: a ready evolution first, then owned items (new ones only if nothing owned can grow). */
-  private openChest(id: string, slots: number, items: number, caps: number, perMissing: number): void {
-    this.chestsOpened.set(id, (this.chestsOpened.get(id) ?? 0) + 1);
+  private openChest(id: string, items: number, caps: number, perMissing: number): void {
     const granted: UpgradeChoice[] = [];
     for (let index = 0; index < items; index += 1) {
       // Prefer owned items, and different ones, before repeating or adding new items.
@@ -2305,10 +2304,10 @@ export class RunScene extends Phaser.Scene {
       granted.push(choice);
     }
     // Everything at its maximum: the chest pays caps for every upgrade it could not give.
-    caps += (slots - granted.length) * perMissing;
+    caps += (items - granted.length) * perMissing;
     this.view.caps += caps;
     this.chest = {
-      name: this.catalog.pickups[id]?.name ?? '', granted, caps, short: granted.length === slots ? null : items < slots ? 'limit' : 'maxed',
+      name: this.catalog.pickups[id]?.name ?? '', granted, caps, maxed: granted.length < items,
     };
     this.hero.setVelocity(0, 0);
     // Explicit data: Phaser would reuse the last restart's otherwise.
@@ -2329,7 +2328,7 @@ export class RunScene extends Phaser.Scene {
       this.label('МИМО', COLORS.dim);
       return false;
     }
-    const scaled = damage * this.catalog.balance.run.enemyDamageMultiplier;
+    const scaled = damage * this.catalog.balance.run.enemyDamageMultiplier * this.difficulty.enemyDamage;
     this.hurt(Math.max(1, scaled - this.stat('armor')));
     return true;
   }

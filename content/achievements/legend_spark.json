@@ -1,9 +1,9 @@
 {
   "id": "legend_spark",
   "name": "Легенда Мертвоземья: Искра",
-  "description": "Победить всех трёх боссов на скорости ×2 за Искру",
+  "description": "Победить всех трёх боссов на сложности ×2 за Искру",
   "hidden": true,
-  "emeralds": 20,
+  "emeralds": 25,
   "condition": {
     "type": "victory",
     "speed": 200,

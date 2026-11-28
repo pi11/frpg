@@ -1,9 +1,9 @@
 {
   "id": "team_toxic_marsh_x200",
   "name": "Сборная на форсаже: Ядовитые топи",
-  "description": "Победить Мать топей на скорости ×2 каждым героем",
+  "description": "Победить Мать топей на сложности ×2 каждым героем",
   "hidden": true,
-  "emeralds": 35,
+  "emeralds": 44,
   "condition": {
     "type": "victory",
     "speed": 200,

@@ -150,7 +150,7 @@ export class AdminScene extends Phaser.Scene {
         <span>${day.runs} / ${day.players} игр.</span></li>`).join('')}</ul>
       ${table('Локации за 7 дней', stats.locations_week, (key) => this.name('locations', key))}
       ${table('Герои за 7 дней', stats.heroes_week, (key) => this.name('heroes', key))}
-      ${table('Скорость за 7 дней', stats.speeds_week, (key) => `×${Number(key) / 100}`)}`);
+      ${table('Сложность за 7 дней', stats.speeds_week, (key) => `×${Number(key) / 100}`)}`);
   }
 
   private userRow(user: AdminUser): string {

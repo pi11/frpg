@@ -152,7 +152,7 @@ export function nextGoal(profile: GoalProfile, catalog: GoalCatalog): string | n
     const best = Math.max(0, ...Object.values(profile.wins[location.id] ?? {}));
     if (!best) continue;
     const faster = (profile.speeds[location.id] ?? []).filter((speed) => speed > best).sort((a, b) => a - b)[0];
-    if (faster) return `Победите босса в локации «${location.name}» на скорости ${speedLabel(faster)}.`;
+    if (faster) return `Победите босса в локации «${location.name}» на сложности ${speedLabel(faster)}.`;
   }
   return null;
 }

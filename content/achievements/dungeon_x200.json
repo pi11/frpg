@@ -1,9 +1,9 @@
 {
   "id": "dungeon_x200",
   "name": "Гроза катакомб",
-  "description": "Победить Крысиного короля на скорости ×2",
+  "description": "Победить Крысиного короля на сложности ×2",
   "hidden": false,
-  "emeralds": 18,
+  "emeralds": 23,
   "condition": {
     "type": "victory",
     "speed": 200,

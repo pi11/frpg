@@ -172,7 +172,7 @@ export class HubScene extends Phaser.Scene {
             <ul id="hub-locations" class="hub-locations"></ul>
             <div id="hub-modes" class="hub-subtabs hub-modes" role="group" aria-label="Режим вылазки"></div>
             <p id="hub-mode-note" class="hub-note"></p>
-            <div id="hub-speeds" class="hub-subtabs hub-speeds" role="group" aria-label="Скорость игры"></div>
+            <div id="hub-speeds" class="hub-subtabs hub-speeds" role="group" aria-label="Сложность"></div>
             <p id="hub-speed-note" class="hub-note"></p>
             <label class="hub-autopilot"><input id="hub-autopilot" type="checkbox"> <span>Автопилот: героем управляет ИИ</span></label>
             <p id="hub-autopilot-note" class="hub-note"></p>
@@ -757,17 +757,21 @@ export class HubScene extends Phaser.Scene {
     const { speeds } = getCatalog().balance;
     const open = profile.speeds[this.selected] ?? [100];
     const current = this.runSpeed(profile);
-    this.el('hub-speeds').innerHTML = '<span class="hub-speeds-title">Скорость</span>' + speeds.map(({ percent }) => {
+    this.el('hub-speeds').innerHTML = '<span class="hub-speeds-title">Сложность</span>' + speeds.map(({ percent }) => {
       const unlocked = open.includes(percent);
       return `<button type="button" data-speed="${percent}" aria-pressed="${percent === current}"
-        ${unlocked ? '' : 'disabled'} aria-label="Скорость ${speedLabel(percent)}">${speedLabel(percent)}</button>`;
+        ${unlocked ? '' : 'disabled'} aria-label="Сложность ${speedLabel(percent)}">${speedLabel(percent)}</button>`;
     }).join('');
     const next = speeds.find(({ percent }) => !open.includes(percent));
     const previous = next && speeds[speeds.indexOf(next) - 1];
     const bonus = speeds.find(({ percent }) => percent === current)?.firstWinEmeralds ?? 0;
     const beaten = Object.values(profile.wins[this.selected] ?? {}).some((value) => value >= current);
     const parts: string[] = [];
-    if (current > 100) parts.push('Всё в забеге идёт быстрее, время на таймере — игровое.');
+    const level = speeds.find(({ percent }) => percent === current);
+    if (level && current > 100) {
+      const times = (value: number): string => `×${String(value).replace('.', ',')}`;
+      parts.push(`Здоровье врагов ${times(level.enemyHp)}, их урон ${times(level.enemyDamage)}.`);
+    }
     if (bonus && !beaten) parts.push(`Первая победа над боссом на ${speedLabel(current)}: +${bonus}${this.gem()}`);
     if (next && previous) {
       parts.push(`${speedLabel(next.percent)} откроется после победы над боссом на ${speedLabel(previous.percent)}.`);
@@ -946,7 +950,7 @@ export class HubScene extends Phaser.Scene {
           ${row('Первая победа над боссом', firstBoss, profile.bosses_killed.includes(location.id))}
           ${marks.map((mark) => row(`Впервые продержаться ${formatTime(mark.atSecond)}`, mark.amount, reached.some((value) => value >= mark.atSecond))).join('')}
           ${catalog.balance.speeds.filter((item) => item.firstWinEmeralds > 0).map((item) => row(
-            `Первая победа над боссом на скорости ${speedLabel(item.percent)}`, item.firstWinEmeralds,
+            `Первая победа над боссом на сложности ${speedLabel(item.percent)}`, item.firstWinEmeralds,
             Object.values(profile.wins[location.id] ?? {}).some((value) => value >= item.percent))).join('')}
         </ul>`;
       }).join('')}`;

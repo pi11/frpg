@@ -1,9 +1,9 @@
 {
   "id": "full_time_x200",
   "name": "Перемотка до упора",
-  "description": "Продержаться до конца забега на скорости ×2",
+  "description": "Продержаться до конца забега на сложности ×2",
   "hidden": false,
-  "emeralds": 10,
+  "emeralds": 13,
   "condition": {
     "type": "metric",
     "metric": "duration",

@@ -32,11 +32,14 @@ describe('landmark choice cards', () => {
     }
   });
 
-  it('warns on the card when the supply crate will give only coins', () => {
+  it('shows the chance of the supply crate on the risky card', () => {
     const { landmarks, pickups } = getCatalog();
-    const risky = landmarks.generator!.choices!.find((choice) => choice.id === 'risky')!;
-    const limit = (pickups.supply_crate!.effect.params as { itemsPerRun: number }).itemsPerRun;
-    expect(choiceCard(risky, 0, pickups, () => limit - 1).lines[3]).not.toContain('только монеты');
-    expect(choiceCard(risky, 0, pickups, () => limit).lines[3]).toContain('ящик снабжения (только монеты)');
+    for (const id of ['generator', 'hatch']) {
+      const risky = landmarks[id]!.choices!.find((choice) => choice.id === 'risky')!;
+      expect(risky.guaranteedChance).toBe(0.1);
+      expect(choiceCard(risky, 0, pickups).lines[3]).toContain('+ ящик снабжения (шанс 10\u00a0%)');
+    }
+    const always = { ...landmarks.generator!.choices![1]!, guaranteedChance: 1 };
+    expect(choiceCard(always, 0, pickups).lines[3]).toMatch(/\+ ящик снабжения$/);
   });
 });

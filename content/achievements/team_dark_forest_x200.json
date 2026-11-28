@@ -1,9 +1,9 @@
 {
   "id": "team_dark_forest_x200",
   "name": "Сборная на форсаже: Чёрный лес",
-  "description": "Победить Хозяина леса на скорости ×2 каждым героем",
+  "description": "Победить Хозяина леса на сложности ×2 каждым героем",
   "hidden": true,
-  "emeralds": 36,
+  "emeralds": 45,
   "condition": {
     "type": "victory",
     "speed": 200,

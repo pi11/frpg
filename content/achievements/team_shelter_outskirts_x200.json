@@ -1,9 +1,9 @@
 {
   "id": "team_shelter_outskirts_x200",
   "name": "Сборная на форсаже: Пустошь у убежища",
-  "description": "Победить Короля свалки на скорости ×2 каждым героем",
+  "description": "Победить Короля свалки на сложности ×2 каждым героем",
   "hidden": true,
-  "emeralds": 25,
+  "emeralds": 31,
   "condition": {
     "type": "victory",
     "speed": 200,

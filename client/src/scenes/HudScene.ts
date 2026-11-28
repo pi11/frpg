@@ -185,9 +185,10 @@ export class HudScene extends Phaser.Scene {
       .fillStyle(COLORS.xp).fillRect(26, 16, Math.round(this.barWidth * xp), 6);
     const minutes = Math.floor(view.seconds / 60).toString().padStart(2, '0');
     const seconds = (view.seconds % 60).toString().padStart(2, '0');
-    this.timer.setText(view.speed > 1 ? `${minutes}:${seconds} ×${String(view.speed).replace('.', ',')}` : `${minutes}:${seconds}`);
+    this.timer.setText(`${minutes}:${seconds}`);
     this.level.setText(`${Math.ceil(view.hp)}/${Math.round(view.maxHp)}  УР.${view.level}`);
-    this.stats.setText(`ВОЛНА ${view.wave}  УБИТО ${view.kills}${view.revives ? '  ♥' : ''}`);
+    const difficulty = view.speed > 1 ? `  СЛ.×${String(view.speed).replace('.', ',')}` : '';
+    this.stats.setText(`ВОЛНА ${view.wave}  УБИТО ${view.kills}${view.revives ? '  ♥' : ''}${difficulty}`);
     this.caps.setText(String(view.caps));
     this.emeralds.setText(String(view.emeralds));
     this.emeraldIcon.setVisible(view.emeralds > 0);

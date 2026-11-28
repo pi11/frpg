@@ -1,9 +1,9 @@
 {
   "id": "dead_city_x200",
   "name": "Импичмент за минуту",
-  "description": "Победить Железного мэра на скорости ×2",
+  "description": "Победить Железного мэра на сложности ×2",
   "hidden": false,
-  "emeralds": 13,
+  "emeralds": 16,
   "condition": {
     "type": "victory",
     "speed": 200,

@@ -1,9 +1,9 @@
 {
   "id": "time_master",
   "name": "Хозяин времени",
-  "description": "Победить всех боссов на скорости ×2 каждым героем",
+  "description": "Победить всех боссов на сложности ×2 каждым героем",
   "hidden": true,
-  "emeralds": 100,
+  "emeralds": 125,
   "condition": {
     "type": "victory",
     "speed": 200,

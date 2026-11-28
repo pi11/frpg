@@ -1,9 +1,9 @@
 {
   "id": "shelter_outskirts_x200",
   "name": "Мусоровоз на форсаже",
-  "description": "Победить Короля свалки на скорости ×2",
+  "description": "Победить Короля свалки на сложности ×2",
   "hidden": false,
-  "emeralds": 10,
+  "emeralds": 13,
   "condition": {
     "type": "victory",
     "speed": 200,

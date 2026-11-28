@@ -1,9 +1,9 @@
 {
   "id": "full_time_x150",
   "name": "Секундомер",
-  "description": "Продержаться до конца забега на скорости ×1,5",
+  "description": "Продержаться до конца забега на сложности ×1,5",
   "hidden": false,
-  "emeralds": 6,
+  "emeralds": 8,
   "condition": {
     "type": "metric",
     "metric": "duration",

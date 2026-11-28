@@ -1,9 +1,9 @@
 {
   "id": "legend_chemist",
   "name": "Легенда Мертвоземья: Плесень",
-  "description": "Победить всех трёх боссов на скорости ×2 за Плесень",
+  "description": "Победить всех трёх боссов на сложности ×2 за Плесень",
   "hidden": true,
-  "emeralds": 20,
+  "emeralds": 25,
   "condition": {
     "type": "victory",
     "speed": 200,

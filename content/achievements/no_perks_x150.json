@@ -1,9 +1,9 @@
 {
   "id": "no_perks_x150",
   "name": "Без перков и без тормозов",
-  "description": "Победить босса на скорости ×1,5, не взяв ни одного перка",
+  "description": "Победить босса на сложности ×1,5, не взяв ни одного перка",
   "hidden": true,
-  "emeralds": 15,
+  "emeralds": 19,
   "condition": {
     "type": "reported",
     "event": "noPerks",

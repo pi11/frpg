@@ -1,9 +1,9 @@
 {
   "id": "hero_spark_x200",
   "name": "Короткое замыкание",
-  "description": "Победить любого босса на скорости ×2 за Искру",
+  "description": "Победить любого босса на сложности ×2 за Искру",
   "hidden": false,
-  "emeralds": 8,
+  "emeralds": 10,
   "condition": {
     "type": "victory",
     "speed": 200,

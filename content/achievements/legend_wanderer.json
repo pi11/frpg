@@ -1,9 +1,9 @@
 {
   "id": "legend_wanderer",
   "name": "Легенда Мертвоземья: Скиталец",
-  "description": "Победить всех трёх боссов на скорости ×2 за Скитальца",
+  "description": "Победить всех трёх боссов на сложности ×2 за Скитальца",
   "hidden": true,
-  "emeralds": 20,
+  "emeralds": 25,
   "condition": {
     "type": "victory",
     "speed": 200,

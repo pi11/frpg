@@ -1,9 +1,9 @@
 {
   "id": "frozen_pass_x200",
   "name": "Глобальное потепление",
-  "description": "Победить Королеву стужи на скорости ×2",
+  "description": "Победить Королеву стужи на сложности ×2",
   "hidden": false,
-  "emeralds": 19,
+  "emeralds": 24,
   "condition": {
     "type": "victory",
     "speed": 200,

@@ -6,7 +6,7 @@
   "stat": "weaponSlots",
   "mod": "flat",
   "perLevel": 1,
-  "maxLevel": 2,
+  "maxLevel": 1,
   "cost": {
     "base": 8,
     "growth": 2

@@ -13,10 +13,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 
-def wall(game_seconds: float, speed: int = 100) -> timedelta:
-    """Wall-clock time in which a run at this speed plays `game_seconds`."""
+def wall(game_seconds: float) -> timedelta:
+    """Wall-clock time in which a run plays `game_seconds` (any difficulty, no fast forward)."""
     pace = float(get_content().balance["run"]["timeScale"])
-    return timedelta(seconds=game_seconds * 100 / speed / pace)
+    return timedelta(seconds=game_seconds / pace)
 
 
 def headers(pair: dict[str, object]) -> dict[str, str]:
@@ -471,7 +471,7 @@ async def test_locked_hero_cannot_start_a_run(api: dict[str, object]) -> None:
 
 
 @pytest.mark.anyio
-async def test_speeds_open_one_by_one_and_scale_the_time_check(api: dict[str, object]) -> None:
+async def test_difficulties_open_one_by_one_and_keep_the_time_check(api: dict[str, object]) -> None:
     client: httpx.AsyncClient = api["client"]  # type: ignore[assignment]
     factory: async_sessionmaker[AsyncSession] = api["factory"]  # type: ignore[assignment]
     guest = (await client.post("/api/v1/auth/guest")).json()
@@ -494,8 +494,8 @@ async def test_speeds_open_one_by_one_and_scale_the_time_check(api: dict[str, ob
         async with factory() as session:
             run = await session.get(Run, UUID(started["run_id"]))
             assert run is not None and run.speed == speed
-            # Wall-clock time that fits `duration` game seconds only at this speed.
-            run.started_at = run.started_at - wall(duration, speed)
+            # Difficulty does not speed the game up: the base pace fits `duration`.
+            run.started_at = run.started_at - wall(duration)
             await session.commit()
         finished = await client.post(f"/api/v1/runs/{started['run_id']}/finish", json={
             "content_hash": get_content().hash, "kills_by_type": {boss["enemy"]: 1},
@@ -521,7 +521,7 @@ async def test_speeds_open_one_by_one_and_scale_the_time_check(api: dict[str, ob
     assert profile["wins"] == {"shelter_outskirts": {"wanderer": 150}}  # type: ignore[index]
     again = await win(150)
     assert again["reward_emeralds"] == emeralds["boss"]
-    # A run at ×2 that claims more game time than the wall clock allows is clamped.
+    # A run at difficulty ×2 that claims more game time than the wall clock allows is clamped.
     started = (await client.post(
         "/api/v1/runs/start", json={**fast, "speed": 200}, headers=auth,
     )).json()

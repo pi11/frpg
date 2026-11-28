@@ -1,9 +1,9 @@
 {
   "id": "legend_bruiser",
   "name": "Легенда Мертвоземья: Молот",
-  "description": "Победить всех трёх боссов на скорости ×2 за Молота",
+  "description": "Победить всех трёх боссов на сложности ×2 за Молота",
   "hidden": true,
-  "emeralds": 20,
+  "emeralds": 25,
   "condition": {
     "type": "victory",
     "speed": 200,

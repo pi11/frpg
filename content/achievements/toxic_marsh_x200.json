@@ -1,9 +1,9 @@
 {
   "id": "toxic_marsh_x200",
   "name": "Мелиорация на перемотке",
-  "description": "Победить Мать топей на скорости ×2",
+  "description": "Победить Мать топей на сложности ×2",
   "hidden": false,
-  "emeralds": 16,
+  "emeralds": 20,
   "condition": {
     "type": "victory",
     "speed": 200,

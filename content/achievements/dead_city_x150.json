@@ -1,9 +1,9 @@
 {
   "id": "dead_city_x150",
   "name": "Досрочные выборы",
-  "description": "Победить Железного мэра на скорости ×1,5",
+  "description": "Победить Железного мэра на сложности ×1,5",
   "hidden": false,
-  "emeralds": 8,
+  "emeralds": 10,
   "condition": {
     "type": "victory",
     "speed": 150,
