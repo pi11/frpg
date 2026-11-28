@@ -10,7 +10,7 @@ describe('landmark choice cards', () => {
     const [careful, risky, buy] = choices.map((choice) => choiceCard(choice, 100, pickups));
     expect(careful!.lines).toEqual(['Бесплатно', 'Без боя', 'Держать круг 9\u00a0с', 'Награда: 2–3 случайных']);
     expect(risky!.lines[1]).toMatch(/^Засада: \d+ враг(а|ов)? сразу$/);
-    expect(risky!.lines[3]).toContain('+ сундук');
+    expect(risky!.lines[3]).toContain('+ ящик снабжения');
     expect(buy!.lines[0]).toBe(`Цена: ${choices[2]!.caps} крышек`);
     expect(buy!.lines[2]).toBe('Награда сразу');
     expect(buy!.disabled).toBeNull();

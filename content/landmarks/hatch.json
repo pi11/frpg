@@ -60,7 +60,7 @@
         4
       ],
       "guaranteed": [
-        "chest"
+        "supply_crate"
       ],
       "ambush": {
         "count": 30,

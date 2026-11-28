@@ -1,0 +1,25 @@
+{
+  "id": "supply_crate",
+  "name": "Ящик снабжения",
+  "sprite": "pickups/chest",
+  "sound": "sfx/chest",
+  "attract": false,
+  "effect": {
+    "type": "chest",
+    "params": {
+      "items": [
+        1,
+        1
+      ],
+      "caps": [
+        10,
+        20
+      ],
+      "capsPerMissing": [
+        25,
+        40
+      ],
+      "itemsPerRun": 2
+    }
+  }
+}

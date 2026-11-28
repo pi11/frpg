@@ -232,6 +232,8 @@ export class RunScene extends Phaser.Scene {
   };
   choices: UpgradeChoice[] = [];
   chest: ChestData = { granted: [], caps: 0 };
+  /** Chests opened in this run by pickup id, for chests with a per-run limit of upgrades. */
+  private readonly chestsOpened = new Map<string, number>();
 
   private catalog!: Catalog;
   private heroDefinition!: HeroDefinition;
@@ -354,6 +356,7 @@ export class RunScene extends Phaser.Scene {
     this.rng = new Rng(data.seed);
     this.weapons = new Map([[hero.startingWeapon, this.newWeaponState()]]);
     this.ownedPassives = new Map();
+    this.chestsOpened.clear();
     this.shelterUpgrades = { ...data.upgrades };
     this.boosts = (data.boosts ?? []).flatMap((id) => this.catalog.boosts[id] ?? []);
     this.killsByType = {};
@@ -639,7 +642,8 @@ export class RunScene extends Phaser.Scene {
         this.damageInRadius(center, radius, damage);
       },
       addCaps: (amount) => { this.view.caps += amount; },
-      openChest: (items, caps, perMissing) => this.openChest(items, caps, perMissing),
+      openChest: (id, slots, items, caps, perMissing) => this.openChest(id, slots, items, caps, perMissing),
+      chestsOpened: (id) => this.chestsOpened.get(id) ?? 0,
       addBuff: (id, stat, amount, durationMs) => {
         const lasts = durationMs * (1 + this.stat('buffDuration'));
         this.buffs.set(id, { stat, amount, until: this.elapsedMs + lasts, durationMs: lasts });
@@ -2259,7 +2263,8 @@ export class RunScene extends Phaser.Scene {
   }
 
   /** Chest: a ready evolution first, then owned items (new ones only if nothing owned can grow). */
-  private openChest(items: number, caps: number, perMissing: number): void {
+  private openChest(id: string, slots: number, items: number, caps: number, perMissing: number): void {
+    this.chestsOpened.set(id, (this.chestsOpened.get(id) ?? 0) + 1);
     const granted: UpgradeChoice[] = [];
     for (let index = 0; index < items; index += 1) {
       // Prefer owned items, and different ones, before repeating or adding new items.
@@ -2276,7 +2281,7 @@ export class RunScene extends Phaser.Scene {
       granted.push(choice);
     }
     // Everything at its maximum: the chest pays caps for every upgrade it could not give.
-    caps += (items - granted.length) * perMissing;
+    caps += (slots - granted.length) * perMissing;
     this.view.caps += caps;
     this.chest = { granted, caps };
     this.hero.setVelocity(0, 0);

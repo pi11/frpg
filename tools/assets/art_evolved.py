@@ -26,14 +26,21 @@ LOOKS: dict[str, tuple[str, str, int]] = {
     "ripper": ("projectiles/saw", "#ff6a4a", 2),
     "storm_core": ("projectiles/spark", "#b98cff", 2),
     "arc_welder": ("projectiles/spark", "#ffffff", 2),
-    "minefield": ("projectiles/mine", "#ffb347", 1),
-    "demo_charge": ("projectiles/mine", "#ff5a3c", 2),
+    "minefield": ("projectiles/mine", "#ffd9a8", 1),
+    "demo_charge": ("projectiles/mine", "#ffab94", 2),
     "rocket_barrage": ("projectiles/rocket", "#ffd84a", 1),
     "smart_warhead": ("projectiles/rocket", "#ff6a4a", 2),
     "drone_swarm": ("projectiles/drone", "#ffd84a", 1),
     "shield_drones": ("projectiles/drone", "#8fd8ff", 2),
     "reactor_core": ("projectiles/rad", "#ffd84a", 2),
     "rad_halo": ("projectiles/rad", "#c58cff", 2),
+}
+
+# Weapons whose projectiles lie on the ground in numbers: half-transparent, so a field of
+# them does not cover the ground in bright spots. Weapon id -> opacity.
+FADED: dict[str, float] = {
+    "minefield": 0.6,
+    "demo_charge": 0.6,
 }
 
 # Fire left on the ground by the evolved bottles.
@@ -100,6 +107,10 @@ def restyle(image: Image, color: str, factor: int) -> Image:
     return glow(enlarge(repaint(image, color), factor), color)
 
 
+def fade(image: Image, opacity: float) -> Image:
+    return [[(r, g, b, round(a * opacity)) for r, g, b, a in row] for row in image]
+
+
 def copy_set(
     frames: dict[str, Image], base: str, key: str, color: str, factor: int,
 ) -> dict[str, Image]:
@@ -130,7 +141,9 @@ def nail() -> Image:
 def frames(existing: dict[str, Image]) -> dict[str, Image]:
     result: dict[str, Image] = {"projectiles/nail_gun": nail()}
     for weapon, (base, color, factor) in LOOKS.items():
-        result.update(copy_set(existing, base, f"projectiles/{weapon}", color, factor))
+        looks = copy_set(existing, base, f"projectiles/{weapon}", color, factor)
+        opacity = FADED.get(weapon, 1.0)
+        result.update({key: fade(image, opacity) for key, image in looks.items()})
     for key, color in FIRES.items():
         result.update(copy_set(existing, "fx/fire", key, color, 1))
     return result

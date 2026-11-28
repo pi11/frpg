@@ -397,14 +397,19 @@ describe('heavy weapon behaviors', () => {
 describe('pickup effects', () => {
   function pickupContext(random: number, luck = 0) {
     const log = { caps: 0, heal: 0, attract: 0, blast: 0, chest: [] as number[][],
-      buffs: [] as unknown[][], xp: 0, freeze: 0, shield: [] as unknown[][] };
+      buffs: [] as unknown[][], xp: 0, freeze: 0, shield: [] as unknown[][],
+      opened: new Map<string, number>() };
     const context: PickupContext = {
       rng: () => random, luck: () => luck, hero: { x: 0, y: 0 },
       heal: (fraction) => { log.heal += fraction; },
       attractAll: () => { log.attract += 1; },
       blast: (_center, _radius, damage) => { log.blast += damage; },
       addCaps: (amount) => { log.caps += amount; },
-      openChest: (items, caps, perMissing) => { log.chest.push([items, caps, perMissing]); },
+      openChest: (id, slots, items, caps, perMissing) => {
+        log.chest.push([items, caps, perMissing, slots]);
+        log.opened.set(id, (log.opened.get(id) ?? 0) + 1);
+      },
+      chestsOpened: (id) => log.opened.get(id) ?? 0,
       addBuff: (...args) => { log.buffs.push(args); },
       addXpFraction: (fraction) => { log.xp += fraction; },
       freezeEnemies: (durationMs) => { log.freeze += durationMs; },
@@ -463,6 +468,22 @@ describe('pickup effects', () => {
     expect(unlucky.log.chest[0]![2]).toBeGreaterThanOrEqual(low);
     expect(unlucky.log.chest[0]![2]).toBeLessThanOrEqual(high);
     expect(high).toBeGreaterThan(0);
+  });
+
+  it('a supply crate gives upgrades only a few times a run, then caps for every slot', () => {
+    const params = getCatalog().pickups.supply_crate!.effect.params as {
+      items: [number, number]; capsPerMissing: [number, number]; itemsPerRun: number;
+    };
+    expect(params.itemsPerRun).toBeGreaterThan(0);
+    const { context, log } = pickupContext(0.4);
+    for (let index = 0; index <= params.itemsPerRun; index += 1) apply('supply_crate', context);
+    for (const [items, , , slots] of log.chest.slice(0, params.itemsPerRun)) expect(items).toBe(slots);
+    const [items, , perMissing, slots] = log.chest[params.itemsPerRun]!;
+    expect(items).toBe(0);
+    expect(slots).toBeGreaterThan(0);
+    expect(perMissing).toBeGreaterThan(0);
+    // Boss chests have no limit.
+    expect((getCatalog().pickups.chest!.effect.params as { itemsPerRun?: number }).itemsPerRun).toBeUndefined();
   });
 });
 

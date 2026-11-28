@@ -151,8 +151,13 @@ export interface PickupContext {
   attractAll(): void;
   blast(center: Point, radius: number, damage: number): void;
   addCaps(amount: number): void;
-  /** `perMissing` caps come on top for every upgrade nothing was left for. */
-  openChest(items: number, caps: number, perMissing: number): void;
+  /**
+   * Opens a chest of `slots` upgrades of which up to `items` are given; `perMissing` caps come
+   * on top for every slot left empty (nothing to upgrade, or the run's limit of this chest).
+   */
+  openChest(pickupId: string, slots: number, items: number, caps: number, perMissing: number): void;
+  /** Chests of this pickup already opened in the run. */
+  chestsOpened(pickupId: string): number;
   /** One timed bonus per id; a repeat restarts it. */
   addBuff(id: string, stat: StatKey, amount: number, durationMs: number): void;
   addXpFraction(fraction: number): void;
