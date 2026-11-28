@@ -7,6 +7,7 @@ from typing import Any
 from app.services.content import content_digest, get_content
 from app.services.economy import (
     accepted_elites,
+    difficulty_reward,
     emerald_reward,
     new_milestones,
     open_items,
@@ -106,6 +107,17 @@ def test_weapons_and_perks_open_by_progress_or_emeralds() -> None:
     assert "rail_gun" in open_items(items, {"unlocks": ["rail_gun"]})
     # Buying a progress item does nothing: only emerald items read `unlocks`.
     assert "laser_rifle" not in open_items(items, {"unlocks": ["laser_rifle"]})
+
+
+def test_harder_difficulty_pays_more_caps() -> None:
+    speeds = get_content().balance["speeds"]
+    assert [difficulty_reward(speeds, percent) for percent in (100, 150, 200)] == [1.0, 1.4, 1.8]
+    assert difficulty_reward(speeds, 120) == 1.0
+    rules = get_content().balance["reward"]
+    base = run_reward(rules, 300, 500, 5, False, 7, 1.0)
+    hard = run_reward(rules, 300, 500, 5, False, 7, difficulty_reward(speeds, 200))
+    # Picked-up caps are not multiplied.
+    assert hard == round((base - 7) * 1.8) + 7
 
 
 def test_speeds_open_after_wins_and_pay_once() -> None:

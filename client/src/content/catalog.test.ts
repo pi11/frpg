@@ -116,10 +116,11 @@ describe('shared content catalog', () => {
 
   it('makes each difficulty level harder than the previous one', () => {
     const { speeds } = getCatalog().balance;
-    expect(speeds[0]).toMatchObject({ percent: 100, enemyHp: 1, enemyDamage: 1 });
+    expect(speeds[0]).toMatchObject({ percent: 100, enemyHp: 1, enemyDamage: 1, rewardMultiplier: 1 });
     speeds.slice(1).forEach((level, index) => {
       expect(level.enemyHp).toBeGreaterThan(speeds[index]!.enemyHp);
       expect(level.enemyDamage).toBeGreaterThan(speeds[index]!.enemyDamage);
+      expect(level.rewardMultiplier).toBeGreaterThan(speeds[index]!.rewardMultiplier);
     });
   });
 

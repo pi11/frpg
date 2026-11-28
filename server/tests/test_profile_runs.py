@@ -521,6 +521,8 @@ async def test_difficulties_open_one_by_one_and_keep_the_time_check(api: dict[st
     assert profile["wins"] == {"shelter_outskirts": {"wanderer": 150}}  # type: ignore[index]
     again = await win(150)
     assert again["reward_emeralds"] == emeralds["boss"]
+    # The same run pays more caps at a harder difficulty.
+    assert again["reward_caps"] > first["reward_caps"]  # type: ignore[operator]
     # A run at difficulty ×2 that claims more game time than the wall clock allows is clamped.
     started = (await client.post(
         "/api/v1/runs/start", json={**fast, "speed": 200}, headers=auth,

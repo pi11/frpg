@@ -81,19 +81,22 @@
       "percent": 100,
       "firstWinEmeralds": 0,
       "enemyHp": 1,
-      "enemyDamage": 1
+      "enemyDamage": 1,
+      "rewardMultiplier": 1
     },
     {
       "percent": 150,
       "firstWinEmeralds": 12,
       "enemyHp": 1.5,
-      "enemyDamage": 1.5
+      "enemyDamage": 1.5,
+      "rewardMultiplier": 1.4
     },
     {
       "percent": 200,
       "firstWinEmeralds": 25,
       "enemyHp": 2,
-      "enemyDamage": 2
+      "enemyDamage": 2,
+      "rewardMultiplier": 1.8
     }
   ]
 }

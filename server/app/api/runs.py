@@ -21,6 +21,7 @@ from app.services.content import get_content
 from app.services.daily import add_run, game_day, pick_quests
 from app.services.economy import (
     accepted_elites,
+    difficulty_reward,
     emerald_reward,
     new_milestones,
     record_win,
@@ -262,7 +263,7 @@ async def finish_run(
     reward = run_reward(
         rules, duration, kills, wave, boss_killed, picked_caps,
         float(location["rewardMultiplier"]) * float(contract["rewardMultiplier"] if contract else 1)
-        * (1 + bonus),
+        * (1 + bonus) * difficulty_reward(content.balance["speeds"], run.speed),
     ) + contract_bonus
     # The objective counts as one more mini-boss of the schedule (for daily quests).
     events = list(schedule["events"]) + (

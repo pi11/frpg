@@ -770,7 +770,7 @@ export class HubScene extends Phaser.Scene {
     const level = speeds.find(({ percent }) => percent === current);
     if (level && current > 100) {
       const times = (value: number): string => `×${String(value).replace('.', ',')}`;
-      parts.push(`Здоровье врагов ${times(level.enemyHp)}, их урон ${times(level.enemyDamage)}.`);
+      parts.push(`Здоровье врагов ${times(level.enemyHp)}, их урон ${times(level.enemyDamage)}, монеты за забег ${times(level.rewardMultiplier)}.`);
     }
     if (bonus && !beaten) parts.push(`Первая победа над боссом на ${speedLabel(current)}: +${bonus}${this.gem()}`);
     if (next && previous) {

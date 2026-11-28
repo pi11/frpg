@@ -595,6 +595,8 @@ export const BalanceSchema = z.object({
     /** Enemy HP and the damage they deal are multiplied by these. */
     enemyHp: z.number().positive(),
     enemyDamage: z.number().positive(),
+    /** Multiplies the caps earned in the run (picked-up caps are not multiplied). */
+    rewardMultiplier: z.number().min(1),
   }).strict()).min(1),
   xp: z.object({ base: z.number().positive(), growth: z.number().positive() }).strict(),
   reward: z.object({

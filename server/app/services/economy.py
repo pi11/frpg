@@ -161,6 +161,12 @@ def unlocked_speeds(
     ]
 
 
+def difficulty_reward(speeds: Sequence[Mapping[str, Any]], speed: int) -> float:
+    """Reward multiplier of the difficulty level (percent), 1 for an unknown one."""
+    level = next((item for item in speeds if int(item["percent"]) == speed), None)
+    return float(level["rewardMultiplier"]) if level else 1.0
+
+
 def speed_win_emeralds(
     speeds: Sequence[Mapping[str, int]], data: Mapping[str, Any], location: str, speed: int,
 ) -> int:

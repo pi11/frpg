@@ -19,6 +19,8 @@ export interface ResultData {
   locationId: string;
   /** Extra share of earned caps from one-run boosts (the server applies the same). */
   rewardBonus?: number;
+  /** Reward multiplier of the chosen difficulty (the server applies the same). */
+  difficultyReward?: number;
   /** HP taken from enemies per weapon id ('' = everything else); shown only, never sent. */
   damage?: [string, number][];
   build?: RunBuild;
@@ -182,7 +184,8 @@ export class ResultScene extends Phaser.Scene {
       duration: summary.duration_seconds,
       kills: Object.values(summary.kills_by_type).reduce((sum, value) => sum + value, 0),
       wave: summary.wave_reached, bossKilled: summary.boss_killed, pickedCaps: summary.picked_caps,
-      multiplier: (catalog.locations[this.result.locationId]?.rewardMultiplier ?? 1) * (1 + (this.result.rewardBonus ?? 0)),
+      multiplier: (catalog.locations[this.result.locationId]?.rewardMultiplier ?? 1) * (1 + (this.result.rewardBonus ?? 0))
+        * (this.result.difficultyReward ?? 1),
     });
     this.rewardLabel.setText(`Сервер считает награду… (≈ ${estimate} монет)`);
     this.actionLabel.setText('ПОДОЖДИТЕ…');

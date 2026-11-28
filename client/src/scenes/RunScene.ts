@@ -743,9 +743,10 @@ export class RunScene extends Phaser.Scene {
   }
 
   /** The difficulty level chosen in the shelter (view.speed keeps its percent / 100). */
-  private get difficulty(): { enemyHp: number; enemyDamage: number } {
+  private get difficulty(): { enemyHp: number; enemyDamage: number; rewardMultiplier: number } {
     const percent = Math.round(this.view.speed * 100);
-    return this.catalog.balance.speeds.find((item) => item.percent === percent) ?? { enemyHp: 1, enemyDamage: 1 };
+    return this.catalog.balance.speeds.find((item) => item.percent === percent)
+      ?? { enemyHp: 1, enemyDamage: 1, rewardMultiplier: 1 };
   }
 
   get fastForward(): number {
@@ -2394,6 +2395,7 @@ export class RunScene extends Phaser.Scene {
       level: this.view.level, seed: this.view.seed, runId: this.runId,
       bossKilled: this.bossKilled, locationId: this.location.id,
       rewardBonus: this.boosts.reduce((sum, boost) => sum + (boost.rewardBonus ?? 0), 0),
+      difficultyReward: this.difficulty.rewardMultiplier,
       contract: this.contract ? { id: this.contract.id, name: this.contract.name, done: this.objectiveDone } : undefined,
       damage: [...this.damageDealt],
       build: {
