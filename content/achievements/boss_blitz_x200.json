@@ -9,7 +9,7 @@
     "event": "bossFast",
     "value": 55,
     "boss": true,
-    "minSeconds": 600,
+    "minSeconds": 480,
     "minSpeed": 200
   }
 }

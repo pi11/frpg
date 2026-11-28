@@ -212,11 +212,14 @@ async def finish_run(
         flags.append("content_hash_mismatch")
     if run.mode == "contract" and contract is None:
         flags.append("contract_missing")
-    # Durations are in game seconds: they pass at the chosen speed times the base pace.
+    # Durations are in game seconds: they pass at the chosen speed times the base pace (times
+    # the fast forward the player may switch on in the run).
     wall_seconds = max(0.0, (now - as_utc(run.started_at)).total_seconds())
     max_duration = min(
         schedule["durationSeconds"],
-        int(wall_seconds * run.speed / 100 * content.balance["run"]["timeScale"])
+        # The in-run «×2» button may have been on the whole time.
+        int(wall_seconds * run.speed / 100 * content.balance["run"]["timeScale"]
+            * content.balance["run"]["fastForward"])
         + rules["durationGraceSeconds"],
     )
     duration = min(body.duration_seconds, max_duration)

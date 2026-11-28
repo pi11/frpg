@@ -2,10 +2,10 @@
   "id": "outskirts_cleanup",
   "name": "Зачистка подступов",
   "location": "shelter_outskirts",
-  "description": "Короткая вылазка: продержитесь против усиленных волн и убейте громилу, пока не вышло время.",
-  "durationSeconds": 240,
+  "description": "Короткая вылазка на три минуты: продержитесь против усиленных волн и убейте громилу, пока не вышло время.",
+  "durationSeconds": 180,
   "rewardMultiplier": 0.7,
-  "completionCaps": 20,
+  "completionCaps": 15,
   "waves": [
     {
       "atSecond": 0,
@@ -24,7 +24,7 @@
       ]
     },
     {
-      "atSecond": 40,
+      "atSecond": 30,
       "spawnIntervalMs": 130,
       "hpMultiplier": 1.2,
       "speedMultiplier": 1.05,
@@ -40,7 +40,7 @@
       ]
     },
     {
-      "atSecond": 85,
+      "atSecond": 62,
       "spawnIntervalMs": 105,
       "hpMultiplier": 1.4,
       "speedMultiplier": 1.1,
@@ -60,7 +60,7 @@
       ]
     },
     {
-      "atSecond": 130,
+      "atSecond": 95,
       "spawnIntervalMs": 85,
       "hpMultiplier": 1.7,
       "speedMultiplier": 1.12,
@@ -84,7 +84,7 @@
       ]
     },
     {
-      "atSecond": 175,
+      "atSecond": 128,
       "spawnIntervalMs": 70,
       "hpMultiplier": 2.0,
       "speedMultiplier": 1.15,
@@ -112,6 +112,6 @@
   "objective": {
     "type": "killElite",
     "enemy": "brute",
-    "atSecond": 205
+    "atSecond": 150
   }
 }

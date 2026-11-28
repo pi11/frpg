@@ -9,7 +9,7 @@
     "event": "noPerks",
     "value": 1,
     "boss": true,
-    "minSeconds": 600,
+    "minSeconds": 480,
     "minSpeed": 150
   }
 }

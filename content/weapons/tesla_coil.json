@@ -87,6 +87,6 @@
   "unlock": {
     "type": "milestone",
     "location": "shelter_outskirts",
-    "atSecond": 230
+    "atSecond": 184
   }
 }

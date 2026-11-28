@@ -687,3 +687,30 @@ async def test_location_records_use_accepted_numbers_and_survive_replay(
     third = await play(90, 20)
     assert third["record"]["previous_seconds"] == 100
     assert third["record"]["previous_kills"] == 70
+
+
+@pytest.mark.anyio
+async def test_time_check_allows_the_in_run_fast_forward_but_not_more(
+    api: dict[str, object],
+) -> None:
+    client: httpx.AsyncClient = api["client"]  # type: ignore[assignment]
+    factory: async_sessionmaker[AsyncSession] = api["factory"]  # type: ignore[assignment]
+    auth = headers((await client.post("/api/v1/auth/guest")).json())
+    run_rules = get_content().balance["run"]
+    grace = get_content().balance["reward"]["durationGraceSeconds"]
+    fast = int(run_rules["fastForward"])
+    played = 100  # game seconds at the normal pace
+    for claimed, clamped in ((played * fast, False), (played * fast + grace + 40, True)):
+        started = (await client.post("/api/v1/runs/start", json={
+            "location_id": "shelter_outskirts", "hero_id": "wanderer"}, headers=auth)).json()
+        async with factory() as session:
+            run = await session.get(Run, UUID(started["run_id"]))
+            assert run is not None
+            run.started_at = run.started_at - wall(played)
+            await session.commit()
+        result = (await client.post(f"/api/v1/runs/{started['run_id']}/finish", json={
+            "content_hash": get_content().hash, "duration_seconds": claimed,
+            "kills_by_type": {"ghoul": 10}, "wave_reached": 1, "boss_killed": False,
+            "picked_caps": 0,
+        }, headers=auth)).json()
+        assert ("duration_clamped" in result["flags"]) is clamped, (claimed, result["flags"])

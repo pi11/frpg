@@ -7,7 +7,7 @@
   "unlock": {
     "type": "milestone",
     "location": "dead_city",
-    "atSecond": 555
+    "atSecond": 444
   },
   "baseStats": {
     "maxHp": 70,

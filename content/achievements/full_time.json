@@ -1,12 +1,12 @@
 {
   "id": "full_time",
   "name": "До последней минуты",
-  "description": "Продержаться до конца забега (11:30)",
+  "description": "Продержаться до конца забега (9:12)",
   "hidden": false,
   "emeralds": 5,
   "condition": {
     "type": "metric",
     "metric": "duration",
-    "value": 690
+    "value": 552
   }
 }

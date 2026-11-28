@@ -7,7 +7,7 @@
   "condition": {
     "type": "metric",
     "metric": "duration",
-    "value": 690,
+    "value": 552,
     "minSpeed": 200
   }
 }

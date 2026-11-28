@@ -14,11 +14,11 @@
   },
   "levels": [
     {
-      "damage": 30,
+      "damage": 35,
       "cooldownMs": 900,
       "shots": 10,
       "spreadDegrees": 0,
-      "radius": 60,
+      "radius": 46,
       "durationMs": 900
     }
   ],

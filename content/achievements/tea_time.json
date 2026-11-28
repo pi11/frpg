@@ -1,14 +1,14 @@
 {
   "id": "tea_time",
   "name": "Чаепитие",
-  "description": "Автопилот продержался 7:40",
+  "description": "Автопилот продержался 6:08",
   "hidden": true,
   "emeralds": 3,
   "condition": {
     "type": "reported",
     "event": "autopilotTime",
-    "value": 460,
-    "minSeconds": 460,
+    "value": 368,
+    "minSeconds": 368,
     "autopilot": true
   }
 }

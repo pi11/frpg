@@ -86,6 +86,6 @@
   "unlock": {
     "type": "milestone",
     "location": "dead_city",
-    "atSecond": 230
+    "atSecond": 184
   }
 }

@@ -547,6 +547,8 @@ export const BalanceSchema = z.object({
     /** A random card is taken when the player does not choose in time. */
     /** Pace of every run before the chosen speed: 0.8 makes ×1 a calmer game. */
     timeScale: z.number().positive().max(1),
+    /** The «×2» button in a run multiplies the pace by this; the server allows it in its time check. */
+    fastForward: z.number().min(1),
     levelUpTimeoutMs: z.number().positive(),
     maxDodge: z.number().min(0).max(1),
     critMultiplier: z.number().min(1),

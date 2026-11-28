@@ -404,7 +404,7 @@ describe('pickup effects', () => {
       attractAll: () => { log.attract += 1; },
       blast: (_center, _radius, damage) => { log.blast += damage; },
       addCaps: (amount) => { log.caps += amount; },
-      openChest: (items, caps) => { log.chest.push([items, caps]); },
+      openChest: (items, caps, perMissing) => { log.chest.push([items, caps, perMissing]); },
       addBuff: (...args) => { log.buffs.push(args); },
       addXpFraction: (fraction) => { log.xp += fraction; },
       freezeEnemies: (durationMs) => { log.freeze += durationMs; },
@@ -454,8 +454,15 @@ describe('pickup effects', () => {
     const lucky = pickupContext(0.4, 1);
     apply('chest', unlucky.context);
     apply('chest', lucky.context);
-    expect(unlucky.log.chest[0]![0]).toBe(2);
-    expect(lucky.log.chest[0]![0]).toBe(3);
+    const [fewest, most] = (getCatalog().pickups.chest!.effect.params as { items: [number, number] }).items;
+    expect(unlucky.log.chest[0]![0]).toBeLessThan(most);
+    expect(unlucky.log.chest[0]![0]).toBeGreaterThanOrEqual(fewest);
+    expect(lucky.log.chest[0]![0]).toBe(most);
+    // Caps for each upgrade a maxed-out run can no longer get, within the content range.
+    const [low, high] = (getCatalog().pickups.chest!.effect.params as { capsPerMissing: [number, number] }).capsPerMissing;
+    expect(unlucky.log.chest[0]![2]).toBeGreaterThanOrEqual(low);
+    expect(unlucky.log.chest[0]![2]).toBeLessThanOrEqual(high);
+    expect(high).toBeGreaterThan(0);
   });
 });
 

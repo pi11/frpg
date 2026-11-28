@@ -43,13 +43,19 @@ export class BlastEffect implements PickupEffect<z.infer<typeof BlastParamsSchem
   }
 }
 
-export const ChestParamsSchema = z.object({ items: Range, caps: Range }).strict();
+export const ChestParamsSchema = z.object({
+  items: Range,
+  caps: Range,
+  /** Caps for each upgrade the chest could not give because everything is at its maximum. */
+  capsPerMissing: Range.default([0, 0]),
+}).strict();
 /** Opens a chest: luck pushes the roll towards the maximum number of upgrades. */
 export class ChestEffect implements PickupEffect<z.infer<typeof ChestParamsSchema>> {
   readonly paramsSchema = ChestParamsSchema;
   apply(context: PickupContext, params: z.infer<typeof ChestParamsSchema>): void {
     const roll = Math.min(0.999999, context.rng() * (1 + Math.max(0, context.luck())));
-    context.openChest(rollRange(params.items, roll), rollRange(params.caps, context.rng()));
+    context.openChest(rollRange(params.items, roll), rollRange(params.caps, context.rng()),
+      rollRange(params.capsPerMissing, context.rng()));
   }
 }
 

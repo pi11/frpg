@@ -34,11 +34,12 @@
     "eliteMaxLossPerSecond": 0.08,
     "bossMaxLossPerSecond": 0.02,
     "levelUpTimeoutMs": 10000,
-    "timeScale": 0.8
+    "timeScale": 0.8,
+    "fastForward": 2
   },
   "xp": {
     "base": 5,
-    "growth": 1.3
+    "growth": 1.33
   },
   "reward": {
     "base": 5,
@@ -51,15 +52,15 @@
     "durationGraceSeconds": 30,
     "emeraldMilestones": [
       {
-        "atSecond": 230,
+        "atSecond": 184,
         "amount": 1
       },
       {
-        "atSecond": 370,
+        "atSecond": 296,
         "amount": 2
       },
       {
-        "atSecond": 555,
+        "atSecond": 444,
         "amount": 3
       }
     ]

@@ -1,13 +1,13 @@
 {
   "id": "one_gun",
   "name": "Однолюб",
-  "description": "Продержаться 4:35 с одним оружием",
+  "description": "Продержаться 3:40 с одним оружием",
   "hidden": false,
   "emeralds": 5,
   "condition": {
     "type": "reported",
     "event": "singleWeapon",
-    "value": 275,
-    "minSeconds": 275
+    "value": 220,
+    "minSeconds": 220
   }
 }

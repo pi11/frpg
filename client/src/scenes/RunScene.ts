@@ -60,6 +60,8 @@ export interface RunView {
   toast: string;
   /** Contract objective and time left for the HUD; '' in a full run. */
   objective: string;
+  /** In-run fast forward on top of the chosen speed: 1 or balance.run.fastForward. */
+  tempo: number;
 }
 
 export interface UpgradeChoice {
@@ -226,7 +228,7 @@ export class RunScene extends Phaser.Scene {
   readonly view: RunView = {
     speed: 1, hp: 0, maxHp: 0, xp: 0, nextXp: 0, level: 1, kills: 0, caps: 0, seconds: 0,
     wave: 1, enemyCount: 0, projectileCount: 0, seed: 0, boss: null, warning: '',
-    rerolls: 0, revives: 0, buffs: [], emeralds: 0, toast: '', objective: '',
+    rerolls: 0, revives: 0, buffs: [], emeralds: 0, toast: '', objective: '', tempo: 1,
   };
   choices: UpgradeChoice[] = [];
   chest: ChestData = { granted: [], caps: 0 };
@@ -405,7 +407,7 @@ export class RunScene extends Phaser.Scene {
       nextXp: this.catalog.balance.xp.base, level: 1, kills: 0, caps: 0,
       seconds: Math.floor(this.elapsedMs / 1000), wave: this.waveIndex + 1,
       enemyCount: 0, projectileCount: 0, seed: data.seed, boss: null, warning: '',
-      rerolls: Math.floor(this.stat('rerolls')), revives: Math.floor(this.stat('revives')), buffs: [], emeralds: 0, toast: '', objective: '',
+      rerolls: Math.floor(this.stat('rerolls')), revives: Math.floor(this.stat('revives')), buffs: [], emeralds: 0, toast: '', objective: '', tempo: 1,
     });
     inputState.x = 0;
     inputState.y = 0;
@@ -637,7 +639,7 @@ export class RunScene extends Phaser.Scene {
         this.damageInRadius(center, radius, damage);
       },
       addCaps: (amount) => { this.view.caps += amount; },
-      openChest: (items, caps) => this.openChest(items, caps),
+      openChest: (items, caps, perMissing) => this.openChest(items, caps, perMissing),
       addBuff: (id, stat, amount, durationMs) => {
         const lasts = durationMs * (1 + this.stat('buffDuration'));
         this.buffs.set(id, { stat, amount, until: this.elapsedMs + lasts, durationMs: lasts });
@@ -718,9 +720,25 @@ export class RunScene extends Phaser.Scene {
     if (this.elapsedMs >= this.warningUntil) this.view.warning = '';
   }
 
-  /** Game time per wall-clock time: the chosen speed times the calm base pace. */
+  /**
+   * Game time per wall-clock time: the chosen speed times the calm base pace, times the fast
+   * forward the player switched on (it does not change the speed a win counts for).
+   */
   private timeScale(): number {
-    return this.view.speed * this.catalog.balance.run.timeScale;
+    return this.view.speed * this.catalog.balance.run.timeScale * this.view.tempo;
+  }
+
+  get fastForward(): number {
+    return this.catalog.balance.run.fastForward;
+  }
+
+  /** Normal pace or fast forward; timers, tweens and animations follow at once. */
+  setTempo(fast: boolean): void {
+    this.view.tempo = fast ? this.catalog.balance.run.fastForward : 1;
+    const speed = this.timeScale();
+    this.time.timeScale = speed;
+    this.tweens.timeScale = speed;
+    this.anims.globalTimeScale = speed;
   }
 
   private currentWave(): LocationDefinition['waves'][number] {
@@ -2241,7 +2259,7 @@ export class RunScene extends Phaser.Scene {
   }
 
   /** Chest: a ready evolution first, then owned items (new ones only if nothing owned can grow). */
-  private openChest(items: number, caps: number): void {
+  private openChest(items: number, caps: number, perMissing: number): void {
     const granted: UpgradeChoice[] = [];
     for (let index = 0; index < items; index += 1) {
       // Prefer owned items, and different ones, before repeating or adding new items.
@@ -2257,6 +2275,8 @@ export class RunScene extends Phaser.Scene {
       this.grant(choice);
       granted.push(choice);
     }
+    // Everything at its maximum: the chest pays caps for every upgrade it could not give.
+    caps += (items - granted.length) * perMissing;
     this.view.caps += caps;
     this.chest = { granted, caps };
     this.hero.setVelocity(0, 0);

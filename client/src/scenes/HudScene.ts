@@ -25,6 +25,7 @@ const SLOT_SIZE = 20;
 
 
 const OVERLAYS = ['LevelUp', 'Chest', 'Evolution', 'Landmark'] as const;
+const TEMPO_KEY = 'wasteland.tempo.v1';
 export class HudScene extends Phaser.Scene {
   private run!: RunScene;
   private hpBar!: Phaser.GameObjects.Graphics;
@@ -110,6 +111,8 @@ export class HudScene extends Phaser.Scene {
     // On a phone held upright the top line (HP and level) reaches the right edge, so pause and
     // full screen move down to the free corner right of the weapon slots.
     const buttonsY = portrait ? height - 33 : 4;
+    // Landscape: above the boss name and bar in the middle of the bottom edge.
+    this.addTempoButtons(portrait ? 170 : cx, portrait ? height - 31 : height - 60);
     const pauseButton = this.add.text(width - 28, buttonsY + 2, 'II', textStyle(8, COLORS.bright, {
       backgroundColor: '#1d3322', padding: { x: 5, y: 4 },
     })).setInteractive({ useHandCursor: true });
@@ -298,6 +301,37 @@ export class HudScene extends Phaser.Scene {
   private showAutopilot(): void {
     const on = settings().autopilot;
     this.autopilot?.setText(`[I] ИИ ${on ? 'ВКЛ' : 'ВЫКЛ'}`).setColor(on ? '#9bff6e' : COLORS.dim);
+  }
+
+  /**
+   * «×1» and «×2» at the bottom: fast forward on top of the chosen speed. The choice is kept in
+   * this browser for the next runs; T switches it from the keyboard.
+   */
+  private addTempoButtons(centerX: number, y: number): void {
+    const fast = this.add.text(centerX + 16, y, `×${this.run.fastForward}`, textStyle(8, COLORS.bright, {
+      padding: { x: 5, y: 4 },
+    })).setOrigin(0.5, 0).setInteractive({ useHandCursor: true });
+    const normal = this.add.text(centerX - 16, y, '×1', textStyle(8, COLORS.bright, { padding: { x: 5, y: 4 } }))
+      .setOrigin(0.5, 0).setInteractive({ useHandCursor: true });
+    const paint = (): void => {
+      const on = this.run.view.tempo > 1;
+      normal.setBackgroundColor(on ? '#1d3322' : '#4fa85a').setColor(on ? COLORS.dim : '#08120b');
+      fast.setBackgroundColor(on ? '#f2c46b' : '#1d3322').setColor(on ? '#08120b' : COLORS.dim);
+    };
+    const choose = (on: boolean): void => {
+      if (this.overlayOpen()) return;
+      this.run.setTempo(on);
+      try { localStorage.setItem(TEMPO_KEY, on ? 'fast' : 'normal'); } catch { /* only a convenience */ }
+      playSfx('sfx/ui_click');
+      paint();
+    };
+    normal.on('pointerdown', () => choose(false));
+    fast.on('pointerdown', () => choose(true));
+    this.input.keyboard?.on('keydown-T', () => choose(this.run.view.tempo <= 1));
+    let saved = false;
+    try { saved = localStorage.getItem(TEMPO_KEY) === 'fast'; } catch { /* private mode */ }
+    if (saved !== this.run.view.tempo > 1) this.run.setTempo(saved);
+    paint();
   }
 
   /** A screen that already paused the run (level-up, chest, evolution, landmark choice). */

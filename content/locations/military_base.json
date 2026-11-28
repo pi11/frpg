@@ -15,7 +15,7 @@
   "groundSprite": "ground/military",
   "music": "music/military",
   "bossMusic": "music/boss",
-  "durationSeconds": 690,
+  "durationSeconds": 552,
   "startingHero": "wanderer",
   "waves": [
     {
@@ -35,7 +35,7 @@
       ]
     },
     {
-      "atSecond": 45,
+      "atSecond": 36,
       "spawnIntervalMs": 190,
       "hpMultiplier": 2.24,
       "speedMultiplier": 1,
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "atSecond": 90,
+      "atSecond": 72,
       "spawnIntervalMs": 159,
       "hpMultiplier": 2.61,
       "speedMultiplier": 1.05,
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "atSecond": 185,
+      "atSecond": 148,
       "spawnIntervalMs": 128,
       "hpMultiplier": 3.33,
       "speedMultiplier": 1.1,
@@ -108,7 +108,7 @@
       ]
     },
     {
-      "atSecond": 275,
+      "atSecond": 220,
       "spawnIntervalMs": 107,
       "hpMultiplier": 4.44,
       "speedMultiplier": 1.15,
@@ -137,7 +137,7 @@
       ]
     },
     {
-      "atSecond": 370,
+      "atSecond": 296,
       "spawnIntervalMs": 64,
       "hpMultiplier": 6.16,
       "speedMultiplier": 1.15,
@@ -166,7 +166,7 @@
       ]
     },
     {
-      "atSecond": 460,
+      "atSecond": 368,
       "spawnIntervalMs": 48,
       "hpMultiplier": 9.39,
       "speedMultiplier": 1.18,
@@ -195,7 +195,7 @@
       ]
     },
     {
-      "atSecond": 555,
+      "atSecond": 444,
       "spawnIntervalMs": 40,
       "hpMultiplier": 12.35,
       "speedMultiplier": 1.2,
@@ -224,7 +224,7 @@
       ]
     },
     {
-      "atSecond": 600,
+      "atSecond": 480,
       "spawnIntervalMs": 950,
       "hpMultiplier": 12.88,
       "speedMultiplier": 1.2,
@@ -246,22 +246,22 @@
   ],
   "events": [
     {
-      "atSecond": 210,
+      "atSecond": 168,
       "enemy": "riot_mech",
       "count": 2
     },
     {
-      "atSecond": 390,
+      "atSecond": 312,
       "enemy": "war_bot",
       "count": 3
     },
     {
-      "atSecond": 530,
+      "atSecond": 424,
       "enemy": "riot_mech",
       "count": 3
     },
     {
-      "atSecond": 540,
+      "atSecond": 432,
       "enemy": "war_bot",
       "count": 2
     }
@@ -293,7 +293,7 @@
     "maxActive": 2
   },
   "boss": {
-    "atSecond": 600,
+    "atSecond": 480,
     "enemy": "steel_general"
   },
   "decor": {

@@ -6,7 +6,7 @@
   "trigger": {
     "radius": 26,
     "holdMs": 1500,
-    "caps": 15
+    "caps": 20
   },
   "rolls": [
     1,
@@ -39,6 +39,6 @@
     }
   ],
   "levelUp": {
-    "priceStep": 10
+    "priceStep": 15
   }
 }

@@ -14,67 +14,67 @@
   },
   "levels": [
     {
-      "damage": 8,
+      "damage": 9,
       "cooldownMs": 3200,
       "shots": 1,
       "spreadDegrees": 0,
-      "radius": 38,
+      "radius": 34,
       "durationMs": 3200
     },
     {
-      "damage": 10,
+      "damage": 11,
       "cooldownMs": 3100,
       "shots": 2,
       "spreadDegrees": 0,
-      "radius": 44,
+      "radius": 38,
       "durationMs": 3400
     },
     {
-      "damage": 13,
+      "damage": 14,
       "cooldownMs": 3000,
       "shots": 2,
       "spreadDegrees": 0,
-      "radius": 50,
+      "radius": 42,
       "durationMs": 3600
     },
     {
-      "damage": 16,
+      "damage": 17,
       "cooldownMs": 2900,
       "shots": 3,
       "spreadDegrees": 0,
-      "radius": 56,
+      "radius": 46,
       "durationMs": 3800
     },
     {
-      "damage": 19,
+      "damage": 21,
       "cooldownMs": 2800,
       "shots": 3,
       "spreadDegrees": 0,
-      "radius": 62,
+      "radius": 50,
       "durationMs": 4000
     },
     {
-      "damage": 23,
+      "damage": 25,
       "cooldownMs": 2700,
       "shots": 4,
       "spreadDegrees": 0,
-      "radius": 68,
+      "radius": 54,
       "durationMs": 4300
     },
     {
-      "damage": 27,
+      "damage": 30,
       "cooldownMs": 2500,
       "shots": 4,
       "spreadDegrees": 0,
-      "radius": 74,
+      "radius": 58,
       "durationMs": 4600
     },
     {
-      "damage": 32,
+      "damage": 36,
       "cooldownMs": 2300,
       "shots": 5,
       "spreadDegrees": 0,
-      "radius": 82,
+      "radius": 64,
       "durationMs": 5000
     }
   ],

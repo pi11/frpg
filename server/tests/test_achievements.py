@@ -40,9 +40,9 @@ def test_reported_conditions_have_limits() -> None:
     assert earned(facts(duration=1, reported=["tickle"])) == ["tickle"]
     assert earned(facts(duration=89, reported=["rooted"])) == []
     assert earned(facts(duration=90, reported=["rooted"])) == ["rooted"]
-    assert earned(facts(duration=650, reported=["boss_blitz"])) == []
-    assert "boss_blitz" in earned(facts(duration=650, reported=["boss_blitz"], boss_killed=True))
-    assert earned(facts(duration=600, reported=["tea_time"])) == []
+    assert earned(facts(duration=520, reported=["boss_blitz"])) == []
+    assert "boss_blitz" in earned(facts(duration=520, reported=["boss_blitz"], boss_killed=True))
+    assert earned(facts(duration=300, reported=["tea_time"])) == []
     assert earned(facts(duration=600, reported=["tea_time", "rooted"], autopilot=True)) == [
         "tea_time"]
     # Metric achievements cannot be claimed by name.
@@ -127,9 +127,9 @@ def test_victory_and_speed_conditions() -> None:
     locations = list(get_content().category("locations"))
     everyone = {"wins": {location: dict.fromkeys(heroes, 200) for location in locations}}
     assert "time_master" in earned(None, everyone)
-    assert "full_time_x150" not in earned(facts(duration=690))
-    assert "full_time_x150" in earned(facts(duration=690, speed=150))
-    assert earned(facts(duration=650, reported=["flawless_x200"], boss_killed=True, speed=150)) == [
+    assert "full_time_x150" not in earned(facts(duration=552))
+    assert "full_time_x150" in earned(facts(duration=552, speed=150))
+    assert earned(facts(duration=520, reported=["flawless_x200"], boss_killed=True, speed=150)) == [
         "junk_king_down"]
     assert "flawless_x200" in earned(
-        facts(duration=650, reported=["flawless_x200"], boss_killed=True, speed=200))
+        facts(duration=520, reported=["flawless_x200"], boss_killed=True, speed=200))

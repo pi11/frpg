@@ -151,7 +151,8 @@ export interface PickupContext {
   attractAll(): void;
   blast(center: Point, radius: number, damage: number): void;
   addCaps(amount: number): void;
-  openChest(items: number, caps: number): void;
+  /** `perMissing` caps come on top for every upgrade nothing was left for. */
+  openChest(items: number, caps: number, perMissing: number): void;
   /** One timed bonus per id; a repeat restarts it. */
   addBuff(id: string, stat: StatKey, amount: number, durationMs: number): void;
   addXpFraction(fraction: number): void;
