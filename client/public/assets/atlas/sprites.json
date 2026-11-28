@@ -1842,7 +1842,7 @@
   },
   "decor/tires": {
    "frame": {
-    "x": 157,
+    "x": 170,
     "y": 1347,
     "w": 14,
     "h": 11
@@ -13102,7 +13102,7 @@
   },
   "pickups/cap": {
    "frame": {
-    "x": 172,
+    "x": 185,
     "y": 1347,
     "w": 11,
     "h": 11
@@ -13122,27 +13122,27 @@
   },
   "pickups/caps_stash": {
    "frame": {
-    "x": 184,
-    "y": 1347,
-    "w": 12,
-    "h": 11
+    "x": 342,
+    "y": 1334,
+    "w": 13,
+    "h": 12
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 12,
-    "h": 11
+    "w": 13,
+    "h": 12
    },
    "sourceSize": {
-    "w": 12,
-    "h": 11
+    "w": 13,
+    "h": 12
    }
   },
   "pickups/chest": {
    "frame": {
-    "x": 342,
+    "x": 356,
     "y": 1334,
     "w": 16,
     "h": 12
@@ -13162,7 +13162,7 @@
   },
   "pickups/chest/idle_0": {
    "frame": {
-    "x": 359,
+    "x": 373,
     "y": 1334,
     "w": 16,
     "h": 12
@@ -13182,7 +13182,7 @@
   },
   "pickups/chest/idle_1": {
    "frame": {
-    "x": 376,
+    "x": 390,
     "y": 1334,
     "w": 16,
     "h": 12
@@ -13202,7 +13202,7 @@
   },
   "pickups/chest/idle_2": {
    "frame": {
-    "x": 393,
+    "x": 407,
     "y": 1334,
     "w": 16,
     "h": 12
@@ -13222,7 +13222,7 @@
   },
   "pickups/chest/idle_3": {
    "frame": {
-    "x": 410,
+    "x": 424,
     "y": 1334,
     "w": 16,
     "h": 12
@@ -13302,7 +13302,7 @@
   },
   "pickups/medkit": {
    "frame": {
-    "x": 427,
+    "x": 441,
     "y": 1334,
     "w": 12,
     "h": 12
@@ -13762,7 +13762,7 @@
   },
   "projectiles/fire_ring": {
    "frame": {
-    "x": 440,
+    "x": 454,
     "y": 1334,
     "w": 12,
     "h": 12
@@ -13782,7 +13782,7 @@
   },
   "projectiles/fire_ring/burn_0": {
    "frame": {
-    "x": 453,
+    "x": 467,
     "y": 1334,
     "w": 12,
     "h": 12
@@ -13802,7 +13802,7 @@
   },
   "projectiles/fire_ring/burn_1": {
    "frame": {
-    "x": 466,
+    "x": 480,
     "y": 1334,
     "w": 12,
     "h": 12
@@ -13822,7 +13822,7 @@
   },
   "projectiles/fire_ring/burn_2": {
    "frame": {
-    "x": 479,
+    "x": 493,
     "y": 1334,
     "w": 12,
     "h": 12
@@ -13922,26 +13922,6 @@
   },
   "projectiles/furnace": {
    "frame": {
-    "x": 492,
-    "y": 1334,
-    "w": 12,
-    "h": 12
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 12,
-    "h": 12
-   },
-   "sourceSize": {
-    "w": 12,
-    "h": 12
-   }
-  },
-  "projectiles/furnace/burn_0": {
-   "frame": {
     "x": 1,
     "y": 1347,
     "w": 12,
@@ -13960,7 +13940,7 @@
     "h": 12
    }
   },
-  "projectiles/furnace/burn_1": {
+  "projectiles/furnace/burn_0": {
    "frame": {
     "x": 14,
     "y": 1347,
@@ -13980,9 +13960,29 @@
     "h": 12
    }
   },
-  "projectiles/furnace/burn_2": {
+  "projectiles/furnace/burn_1": {
    "frame": {
     "x": 27,
+    "y": 1347,
+    "w": 12,
+    "h": 12
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 12
+   },
+   "sourceSize": {
+    "w": 12,
+    "h": 12
+   }
+  },
+  "projectiles/furnace/burn_2": {
+   "frame": {
+    "x": 40,
     "y": 1347,
     "w": 12,
     "h": 12
@@ -14282,7 +14282,7 @@
   },
   "projectiles/rad_halo": {
    "frame": {
-    "x": 40,
+    "x": 53,
     "y": 1347,
     "w": 14,
     "h": 12
@@ -14322,7 +14322,7 @@
   },
   "projectiles/reactor_core": {
    "frame": {
-    "x": 55,
+    "x": 68,
     "y": 1347,
     "w": 14,
     "h": 12
@@ -14502,7 +14502,7 @@
   },
   "projectiles/saw": {
    "frame": {
-    "x": 70,
+    "x": 83,
     "y": 1347,
     "w": 12,
     "h": 12
@@ -14522,7 +14522,7 @@
   },
   "projectiles/saw/spin_0": {
    "frame": {
-    "x": 83,
+    "x": 96,
     "y": 1347,
     "w": 12,
     "h": 12
@@ -14542,7 +14542,7 @@
   },
   "projectiles/saw/spin_1": {
    "frame": {
-    "x": 96,
+    "x": 109,
     "y": 1347,
     "w": 12,
     "h": 12
@@ -14562,7 +14562,7 @@
   },
   "projectiles/saw/spin_2": {
    "frame": {
-    "x": 109,
+    "x": 122,
     "y": 1347,
     "w": 12,
     "h": 12
@@ -14582,7 +14582,7 @@
   },
   "projectiles/saw/spin_3": {
    "frame": {
-    "x": 122,
+    "x": 135,
     "y": 1347,
     "w": 12,
     "h": 12
@@ -14622,7 +14622,7 @@
   },
   "projectiles/shell": {
    "frame": {
-    "x": 135,
+    "x": 148,
     "y": 1347,
     "w": 8,
     "h": 12
@@ -14962,7 +14962,7 @@
   },
   "ui/emerald": {
    "frame": {
-    "x": 144,
+    "x": 157,
     "y": 1347,
     "w": 12,
     "h": 12

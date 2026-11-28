@@ -16,13 +16,25 @@ function seconds(ms: number): string {
   return String(Math.round(ms / 100) / 10).replace('.', ',');
 }
 
-export function choiceCard(choice: LandmarkChoice, caps: number, pickups: Catalog['pickups']): ChoiceCard {
+/** True when a chest pickup has a per-run limit of upgrades and the run has used it up. */
+export function chestSpent(pickup: Catalog['pickups'][string] | undefined, opened: number): boolean {
+  if (pickup?.effect.type !== 'chest') return false;
+  const { itemsPerRun } = pickup.effect.params as { itemsPerRun?: number };
+  return itemsPerRun !== undefined && opened >= itemsPerRun;
+}
+
+/** `opened` tells how many chests of a pickup the run opened, for chests with a limit. */
+export function choiceCard(choice: LandmarkChoice, caps: number, pickups: Catalog['pickups'],
+  opened: (pickupId: string) => number = () => 0): ChoiceCard {
   const [low, high] = choice.rolls;
   const range = low === high ? String(low) : `${low}–${high}`;
-  const extra = choice.guaranteed.map((id) => (pickups[id]?.name ?? id).toLowerCase());
+  const extra = choice.guaranteed.map((id) => {
+    const name = (pickups[id]?.name ?? id).toLowerCase();
+    return chestSpent(pickups[id], opened(id)) ? `${name} (только монеты)` : name;
+  });
   const enemies = (count: number): string => `${count} ${plural(count, 'враг', 'врага', 'врагов')}`;
   const lines = [
-    choice.caps ? `Цена: ${choice.caps} крышек` : 'Бесплатно',
+    choice.caps ? `Цена: ${choice.caps} монет` : 'Бесплатно',
     choice.ambush
       ? choice.ambush.when === 'choose'
         ? `Засада: ${enemies(choice.ambush.count)} сразу`
@@ -33,6 +45,6 @@ export function choiceCard(choice: LandmarkChoice, caps: number, pickups: Catalo
   ];
   return {
     id: choice.id, title: choice.title, description: choice.description, lines,
-    disabled: choice.caps > caps ? `Не хватает крышек: есть ${caps} из ${choice.caps}` : null,
+    disabled: choice.caps > caps ? `Не хватает монет: есть ${caps} из ${choice.caps}` : null,
   };
 }

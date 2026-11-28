@@ -78,7 +78,7 @@ describe('defence turrets', () => {
       expect(turretField.update(now, 100, post, turrets.caps - 1, hooksFor([]))).toBe(0);
     }
     expect(post.state).toBe('idle');
-    expect(turretField.blocker(turrets.caps - 1)).toContain('крышек');
+    expect(turretField.blocker(turrets.caps - 1)).toContain('монет');
     for (const other of turretField.posts.values()) {
       if (turretField.active >= turrets.maxActive) break;
       other.state = 'active';

@@ -145,7 +145,7 @@ async def buy_upgrade(
     else:
         caps = cost
     if profile.caps < caps:
-        raise ApiError(409, ErrorCode.conflict, "Недостаточно крышек")
+        raise ApiError(409, ErrorCode.conflict, "Недостаточно монет")
     if data.get("emeralds", 0) < emeralds:
         raise ApiError(409, ErrorCode.conflict, "Недостаточно изумрудов")
     result = await session.execute(

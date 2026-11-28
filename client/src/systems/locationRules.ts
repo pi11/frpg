@@ -166,7 +166,7 @@ export class TurretField {
 
   /** Why the turret next to the hero cannot start, for the prompt; null when it can. */
   blocker(caps: number): string | null {
-    if (caps < this.rule.caps) return `нужно ${this.rule.caps} крышек`;
+    if (caps < this.rule.caps) return `нужно ${this.rule.caps} монет`;
     if (this.active >= this.rule.maxActive) return `уже работают ${this.rule.maxActive}`;
     return null;
   }

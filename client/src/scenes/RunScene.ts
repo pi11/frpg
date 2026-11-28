@@ -85,8 +85,15 @@ export interface LoadoutItem {
 }
 
 export interface ChestData {
+  /** Name of the picked chest («Сундук», «Ящик снабжения»), the title of the chest screen. */
+  name: string;
   granted: UpgradeChoice[];
   caps: number;
+  /**
+   * Why some upgrades became coins: the run's limit of this chest (supply crates) or nothing
+   * left to upgrade. Null when every upgrade was given.
+   */
+  short: 'limit' | 'maxed' | null;
 }
 
 export interface RunData {
@@ -236,7 +243,7 @@ export class RunScene extends Phaser.Scene {
     rerolls: 0, revives: 0, buffs: [], emeralds: 0, toast: '', objective: '', tempo: 1,
   };
   choices: UpgradeChoice[] = [];
-  chest: ChestData = { granted: [], caps: 0 };
+  chest: ChestData = { name: '', granted: [], caps: 0, short: null };
   /** Chests opened in this run by pickup id, for chests with a per-run limit of upgrades. */
   private readonly chestsOpened = new Map<string, number>();
   /** Factor of enemy velocities this frame: movementScale, lower at the start (earlyEnemyPace). */
@@ -1713,7 +1720,7 @@ export class RunScene extends Phaser.Scene {
     this.rulePrompt.setVisible(Boolean(near));
     if (near) {
       const blocker = field.blocker(this.view.caps);
-      this.rulePrompt.setText(`ТУРЕЛЬ\n${blocker ? `Не включить: ${blocker}` : `Стойте рядом: ${rule.caps} крышек`}`)
+      this.rulePrompt.setText(`ТУРЕЛЬ\n${blocker ? `Не включить: ${blocker}` : `Стойте рядом: ${rule.caps} монет`}`)
         .setPosition(near.x, near.y - rule.radius - 4);
     }
   }
@@ -1821,7 +1828,7 @@ export class RunScene extends Phaser.Scene {
     if (!closest) return;
     const { definition } = closest;
     const caps = this.priceOf(closest);
-    const price = caps ? `\n${caps} крышек${this.view.caps < caps ? ' — не хватает' : ''}` : '';
+    const price = caps ? `\n${caps} монет${this.view.caps < caps ? ' — не хватает' : ''}` : '';
     const chosen = definition.choices?.find((choice) => choice.id === closest.choice);
     const text = `${definition.name.toUpperCase()}\n${chosen ? `${chosen.title}: удержите круг` : definition.hint}${price}`;
     if (this.prompt.text !== text) this.prompt.setText(text);
@@ -1872,7 +1879,8 @@ export class RunScene extends Phaser.Scene {
     if (!landmark?.definition.choices) return null;
     return {
       name: landmark.definition.name,
-      cards: landmark.definition.choices.map((choice) => choiceCard(choice, this.view.caps, this.catalog.pickups)),
+      cards: landmark.definition.choices.map((choice) => choiceCard(choice, this.view.caps, this.catalog.pickups,
+        (id) => this.chestsOpened.get(id) ?? 0)),
     };
   }
 
@@ -2299,7 +2307,9 @@ export class RunScene extends Phaser.Scene {
     // Everything at its maximum: the chest pays caps for every upgrade it could not give.
     caps += (slots - granted.length) * perMissing;
     this.view.caps += caps;
-    this.chest = { granted, caps };
+    this.chest = {
+      name: this.catalog.pickups[id]?.name ?? '', granted, caps, short: granted.length === slots ? null : items < slots ? 'limit' : 'maxed',
+    };
     this.hero.setVelocity(0, 0);
     // Explicit data: Phaser would reuse the last restart's otherwise.
     this.scene.launch('Chest', { instant: false });

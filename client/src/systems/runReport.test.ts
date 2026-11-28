@@ -56,7 +56,7 @@ describe('next goal', () => {
       unlocked_locations: all, bosses_killed: all, unlocked_heroes: Object.keys(catalog.heroes),
       open_items: [...Object.keys(catalog.weapons), ...Object.keys(catalog.passives)],
     };
-    expect(nextGoal(profile({ ...base, caps: 100000 }), catalog)).toContain('крышек');
+    expect(nextGoal(profile({ ...base, caps: 100000 }), catalog)).toContain('монет');
     const faster = nextGoal(profile({
       ...base, wins: { shelter_outskirts: { wanderer: 100 } }, speeds: { shelter_outskirts: [100, 150] },
     }), catalog);

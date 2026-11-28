@@ -1,7 +1,7 @@
 {
   "id": "tycoon",
   "name": "Магнат",
-  "description": "Подобрать 500 крышек за забег",
+  "description": "Подобрать 500 монет за забег",
   "hidden": true,
   "emeralds": 10,
   "condition": {

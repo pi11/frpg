@@ -1,7 +1,7 @@
 {
   "id": "broke",
   "name": "Без сдачи",
-  "description": "Потратить в автомате все крышки до последней",
+  "description": "Потратить в автомате все монеты до последней",
   "hidden": true,
   "emeralds": 2,
   "condition": {

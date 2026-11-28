@@ -90,7 +90,7 @@ function render(atlas: Atlas | null): void {
     card(icon(atlas, boost.sprite), `${boost.name} · ${boost.emeralds} изумр.`, [
       boost.description,
       [...boost.effects.map((effect) => statBonus(effect.stat, effect.value, effect.mod)),
-        ...(boost.rewardBonus ? [`+${Math.round(boost.rewardBonus * 100)}% к награде крышками`] : [])].join(', '),
+        ...(boost.rewardBonus ? [`+${Math.round(boost.rewardBonus * 100)}% к награде монетами`] : [])].join(', '),
     ])).join(''));
 
   set('help-locations', orderedLocations(catalog).map((location) => {

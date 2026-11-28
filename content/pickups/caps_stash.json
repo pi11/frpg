@@ -1,6 +1,6 @@
 {
   "id": "caps_stash",
-  "name": "Заначка крышек",
+  "name": "Заначка монет",
   "sprite": "pickups/caps_stash",
   "sound": "sfx/cap",
   "attract": false,

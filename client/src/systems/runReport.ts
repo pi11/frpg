@@ -136,7 +136,7 @@ export function nextGoal(profile: GoalProfile, catalog: GoalCatalog): string | n
     const caps = upgrade.currency === 'caps';
     if (cost > (caps ? profile.caps : profile.emeralds)) continue;
     buys.push({ cost, caps, text: caps
-      ? `Хватает на «${upgrade.name}» за ${cost} крышек — вкладка «Улучшения».`
+      ? `Хватает на «${upgrade.name}» за ${cost} монет — вкладка «Улучшения».`
       : `Хватает на «${upgrade.name}» за ${cost} изумрудов — вкладка «За изумруды».` });
   }
   for (const item of [...Object.values(catalog.weapons), ...Object.values(catalog.passives)]) {

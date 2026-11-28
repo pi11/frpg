@@ -64,7 +64,7 @@ const TABS = [
   ['run', 'Вылазка', 'Выберите героя и локацию и отправляйтесь в Мертвоземье.'],
   ['daily', 'Задания', 'Новые каждый день, за выполнение — изумруды.'],
   ['heroes', 'Герои', 'У каждого своё оружие и характер. Новых героев открывают успехи в Мертвоземье.'],
-  ['upgrades', 'Улучшения', 'Постоянные улучшения за крышки. Действуют в каждом забеге.'],
+  ['upgrades', 'Улучшения', 'Постоянные улучшения за монеты. Действуют в каждом забеге.'],
   ['shop', 'За изумруды', 'Новое оружие и перки для карточек забега, слоты и особые вещи.'],
   ['achievements', 'Достижения', 'Награды за подвиги и странные поступки.'],
   ['settings', 'Настройки', 'Звук, управление, ключ аккаунта и вход.'],
@@ -158,7 +158,7 @@ export class HubScene extends Phaser.Scene {
         <p id="hub-status" class="auth-status" role="status">Загружаем профиль…</p>
         <div id="hub-body" hidden>
           <dl class="hub-stats">
-            <div><dt>Крышки</dt><dd><img id="hub-cap-icon" class="hub-cap" alt=""><span id="hub-caps"></span></dd></div>
+            <div><dt>Монеты</dt><dd><img id="hub-cap-icon" class="hub-cap" alt=""><span id="hub-caps"></span></dd></div>
             <div><dt>Изумруды</dt><dd><img id="hub-emerald-icon" class="hub-cap" alt=""><span id="hub-emeralds"></span></dd></div>
             <div><dt>Лучшее время</dt><dd id="hub-best"></dd></div>
             <div><dt>Забегов</dt><dd id="hub-runs"></dd></div>
@@ -869,7 +869,7 @@ export class HubScene extends Phaser.Scene {
     const packed = new Set(profile.boosts);
     const effects = (boost: BoostDefinition): string => [
       ...boost.effects.map((effect) => statBonus(effect.stat, effect.value, effect.mod)),
-      ...(boost.rewardBonus ? [`+${Math.round(boost.rewardBonus * 100)}% к награде крышками`] : []),
+      ...(boost.rewardBonus ? [`+${Math.round(boost.rewardBonus * 100)}% к награде монетами`] : []),
     ].join(', ');
     this.el('hub-boosts').innerHTML = `<li class="hub-category">Действуют один забег</li>
       <li class="hub-help-row"><small>Купленное ждёт в рюкзаке и тратится, как только начнётся следующий забег, даже если выйти из него раньше.</small></li>`
@@ -1141,7 +1141,7 @@ export class HubScene extends Phaser.Scene {
       const minutes = `${Math.floor(chosen.durationSeconds / 60)}:${String(chosen.durationSeconds % 60).padStart(2, '0')}`;
       this.el('hub-mode-note').textContent = `${chosen.description} Цель: убить «${enemy}» (появится около ${
         Math.floor(chosen.objective.atSecond / 60)}:${String(chosen.objective.atSecond % 60).padStart(2, '0')}) за ${minutes}. `
-        + `За цель +${chosen.completionCaps} крышек. Изумрудов, босса и открытия локаций в контракте нет; `
+        + `За цель +${chosen.completionCaps} монет. Изумрудов, босса и открытия локаций в контракте нет; `
         + 'купленные усиления расходуются при старте.';
     }
     this.el('hub-start').textContent = chosen ? 'Взять контракт' : 'Отправиться на вылазку';

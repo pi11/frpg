@@ -143,7 +143,7 @@ export class AdminScene extends Phaser.Scene {
         ${tile('Подозрительных', stats.flagged_week)}
       </dl>
       <h2>Экономика</h2>
-      <dl class="hub-stats">${tile('Крышек у всех', stats.caps_total)}${tile('Изумрудов у всех', stats.emeralds_total)}</dl>
+      <dl class="hub-stats">${tile('Монет у всех', stats.caps_total)}${tile('Изумрудов у всех', stats.emeralds_total)}</dl>
       <h2>Забеги по дням</h2>
       <ul class="admin-days">${stats.days.map((day) => `<li><span>${day.day.slice(5)}</span>
         <span class="admin-bar"><span style="width:${Math.round(100 * day.runs / most)}%"></span></span>
@@ -158,7 +158,7 @@ export class AdminScene extends Phaser.Scene {
     return `<li><button type="button" class="admin-user" data-user="${user.id}">
       <strong>${short(user.id)}</strong>${user.is_admin ? ' <em>админ</em>' : ''}
       <small>${escapeHtml(sign)}</small>
-      <small>Крышки ${user.caps} · изумруды ${user.emeralds} · забегов ${user.runs_count} · лучшее ${clock(user.best_time_s)}</small>
+      <small>Монеты ${user.caps} · изумруды ${user.emeralds} · забегов ${user.runs_count} · лучшее ${clock(user.best_time_s)}</small>
       <small>Был ${when(user.last_seen_at)} · с ${when(user.created_at)}</small></button></li>`;
   }
 
@@ -186,7 +186,7 @@ export class AdminScene extends Phaser.Scene {
     const runs = await adminRuns(this.flaggedOnly);
     this.body(`
       <label class="hub-autopilot"><input id="admin-flagged" type="checkbox" ${this.flaggedOnly ? 'checked' : ''}>
-        <span>Только подозрительные (сервер урезал время, убийства, крышки или босса)</span></label>
+        <span>Только подозрительные (сервер урезал время, убийства, монеты или босса)</span></label>
       ${this.runRows(runs, true)}`);
     this.el<HTMLInputElement>('admin-flagged').onchange = (event) => {
       this.flaggedOnly = (event.target as HTMLInputElement).checked;
@@ -217,7 +217,7 @@ export class AdminScene extends Phaser.Scene {
       <p class="hub-help admin-id">ID: ${user.id}<br>${sign.length ? sign.map(escapeHtml).join('<br>') : 'Вход только по ключу (гость)'}<br>
         Создан ${when(user.created_at)}, был ${when(user.last_seen_at)}</p>
       <dl class="hub-stats">
-        <div><dt>Крышки</dt><dd>${user.caps}</dd></div><div><dt>Изумруды</dt><dd>${user.emeralds}</dd></div>
+        <div><dt>Монеты</dt><dd>${user.caps}</dd></div><div><dt>Изумруды</dt><dd>${user.emeralds}</dd></div>
         <div><dt>Забегов</dt><dd>${user.runs_count}</dd></div><div><dt>Лучшее</dt><dd>${clock(user.best_time_s)}</dd></div>
       </dl>
       <p class="hub-help">Боссы: ${escapeHtml(bosses)}<br>Улучшения: ${escapeHtml(upgrades)}<br>
@@ -225,10 +225,10 @@ export class AdminScene extends Phaser.Scene {
       <h2>Выдать или забрать</h2>
       <form id="admin-grant" class="auth-form" data-user="${user.id}">
         <div class="auth-row">
-          <input id="admin-caps" type="number" step="1" value="0" aria-label="Крышки (минус — забрать)">
+          <input id="admin-caps" type="number" step="1" value="0" aria-label="Монеты (минус — забрать)">
           <input id="admin-emeralds" type="number" step="1" value="0" aria-label="Изумруды (минус — забрать)">
         </div>
-        <label for="admin-note">Крышки · изумруды (минус — забрать). Причина для журнала:</label>
+        <label for="admin-note">Монеты · изумруды (минус — забрать). Причина для журнала:</label>
         <div class="auth-row"><input id="admin-note" type="text" maxlength="200" placeholder="компенсация за сбой">
         <button type="submit">Применить</button></div>
       </form>
@@ -259,12 +259,12 @@ export class AdminScene extends Phaser.Scene {
     const caps = Math.trunc(Number(this.el<HTMLInputElement>('admin-caps').value) || 0);
     const emeralds = Math.trunc(Number(this.el<HTMLInputElement>('admin-emeralds').value) || 0);
     if (!caps && !emeralds) {
-      this.status('Укажите, сколько крышек или изумрудов изменить.', true);
+      this.status('Укажите, сколько монет или изумрудов изменить.', true);
       return;
     }
     const note = this.el<HTMLInputElement>('admin-note').value;
     const sign = (value: number): string => (value > 0 ? `+${value}` : String(value));
-    if (!window.confirm(`Изменить игроку ${short(form.dataset.user)}: крышки ${sign(caps)}, изумруды ${sign(emeralds)}?`)) return;
+    if (!window.confirm(`Изменить игроку ${short(form.dataset.user)}: монеты ${sign(caps)}, изумруды ${sign(emeralds)}?`)) return;
     const id = form.dataset.user;
     void this.act(async () => {
       this.showUser(await adminGrant(id, caps, emeralds, note));

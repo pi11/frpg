@@ -11,14 +11,14 @@ describe('landmark choice cards', () => {
     expect(careful!.lines).toEqual(['Бесплатно', 'Без боя', 'Держать круг 9\u00a0с', 'Награда: 2–3 случайных']);
     expect(risky!.lines[1]).toMatch(/^Засада: \d+ враг(а|ов)? сразу$/);
     expect(risky!.lines[3]).toContain('+ ящик снабжения');
-    expect(buy!.lines[0]).toBe(`Цена: ${choices[2]!.caps} крышек`);
+    expect(buy!.lines[0]).toBe(`Цена: ${choices[2]!.caps} монет`);
     expect(buy!.lines[2]).toBe('Награда сразу');
     expect(buy!.disabled).toBeNull();
   });
 
   it('lock the paid card with the reason when caps are short', () => {
     const buy = choiceCard(choices[2]!, 3, pickups);
-    expect(buy.disabled).toBe(`Не хватает крышек: есть 3 из ${choices[2]!.caps}`);
+    expect(buy.disabled).toBe(`Не хватает монет: есть 3 из ${choices[2]!.caps}`);
     expect(choiceCard(choices[0]!, 0, pickups).disabled).toBeNull();
   });
 
@@ -30,5 +30,13 @@ describe('landmark choice cards', () => {
       expect(risky.rolls[0]).toBeGreaterThanOrEqual(careful.rolls[1]);
       expect(risky.guaranteed.length).toBeGreaterThan(0);
     }
+  });
+
+  it('warns on the card when the supply crate will give only coins', () => {
+    const { landmarks, pickups } = getCatalog();
+    const risky = landmarks.generator!.choices!.find((choice) => choice.id === 'risky')!;
+    const limit = (pickups.supply_crate!.effect.params as { itemsPerRun: number }).itemsPerRun;
+    expect(choiceCard(risky, 0, pickups, () => limit - 1).lines[3]).not.toContain('только монеты');
+    expect(choiceCard(risky, 0, pickups, () => limit).lines[3]).toContain('ящик снабжения (только монеты)');
   });
 });

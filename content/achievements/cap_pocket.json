@@ -1,7 +1,7 @@
 {
   "id": "cap_pocket",
   "name": "Полные карманы",
-  "description": "Подобрать 150 крышек за забег",
+  "description": "Подобрать 150 монет за забег",
   "hidden": false,
   "emeralds": 2,
   "condition": {

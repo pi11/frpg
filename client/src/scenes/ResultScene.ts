@@ -67,7 +67,7 @@ export class ResultScene extends Phaser.Scene {
     const minutes = Math.floor(this.result.seconds / 60).toString().padStart(2, '0');
     const seconds = (this.result.seconds % 60).toString().padStart(2, '0');
     const stats = this.add.text(left, portrait ? 48 : 52,
-      `ВРЕМЯ ${minutes}:${seconds}   УР.${this.result.level}\nУБИТО ${this.result.kills}   КРЫШЕК ${this.result.summary.picked_caps}`,
+      `ВРЕМЯ ${minutes}:${seconds}   УР.${this.result.level}\nУБИТО ${this.result.kills}   МОНЕТ ${this.result.summary.picked_caps}`,
       textStyle(8, COLORS.text, { align: 'center' })).setOrigin(0.5, 0);
     const seed = this.add.text(left, stats.y + stats.height + 4, `SEED ${this.result.seed}`, textStyle(8, COLORS.dim))
       .setOrigin(0.5, 0);
@@ -184,7 +184,7 @@ export class ResultScene extends Phaser.Scene {
       wave: summary.wave_reached, bossKilled: summary.boss_killed, pickedCaps: summary.picked_caps,
       multiplier: (catalog.locations[this.result.locationId]?.rewardMultiplier ?? 1) * (1 + (this.result.rewardBonus ?? 0)),
     });
-    this.rewardLabel.setText(`Сервер считает награду… (≈ ${estimate} крышек)`);
+    this.rewardLabel.setText(`Сервер считает награду… (≈ ${estimate} монет)`);
     this.actionLabel.setText('ПОДОЖДИТЕ…');
     try {
       const response = await finishRun(this.result.runId, summary);
@@ -195,14 +195,14 @@ export class ResultScene extends Phaser.Scene {
       const note = response.flags.length
         ? '\nСервер скорректировал сводку забега, награда урезана.' : '';
       this.rewardLabel.setText(
-        `Награда: +${response.reward_caps} крышек${
+        `Награда: +${response.reward_caps} монет${
           response.reward_emeralds ? `, +${response.reward_emeralds} изумрудов` : ''
-        }\nВсего: ${response.profile.caps} крышек, ${response.profile.emeralds} изумрудов${note}${
+        }\nВсего: ${response.profile.caps} монет, ${response.profile.emeralds} изумрудов${note}${
           earned.length ? `\nДостижений: ${earned.length}, награда в убежище` : ''}`,
       );
       this.recordLabel.setText(response.contract
         ? `${this.result.contract?.name ?? 'Контракт'}: ${response.contract.done
-          ? `цель выполнена, +${response.contract.bonus_caps} крышек` : 'цель не выполнена, бонуса нет'}`
+          ? `цель выполнена, +${response.contract.bonus_caps} монет` : 'цель не выполнена, бонуса нет'}`
         : recordLines(response.record).join('\n'));
       const goal = nextGoal(response.profile, catalog);
       this.goalLabel.setText(goal ? `ДАЛЬШЕ: ${goal}` : '');

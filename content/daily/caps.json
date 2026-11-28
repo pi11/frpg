@@ -1,6 +1,6 @@
 {
   "id": "caps",
-  "text": "Подобрать {goal} крышек",
+  "text": "Подобрать {goal} монет",
   "metric": "caps",
   "goals": [
     60,

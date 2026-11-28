@@ -1,6 +1,6 @@
 {
   "id": "cap",
-  "name": "Крышка",
+  "name": "Монета",
   "sprite": "pickups/cap",
   "sound": "sfx/cap",
   "attract": true,

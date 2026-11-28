@@ -605,25 +605,53 @@ def sand_blast() -> Image:
     return c.outlined()
 
 
-def cap() -> Image:
-    """Bottle cap: crimped steel rim, red top with a highlight and a small brass star."""
-    size = 11
-    c = Canvas(size, size)
-    centre = (size - 1) / 2
-    for y in range(size):
-        for x in range(size):
-            dx, dy = x - centre, y - centre
+def coin_face(c: Canvas, cx: float, cy: float, radius: float, mark: bool = True) -> None:
+    """Brass coin seen from the front: dark rim, lit upper left, a stamped cross in the middle."""
+    for y in range(c.height):
+        for x in range(c.width):
+            dx, dy = x - cx, y - cy
             distance = math.hypot(dx, dy)
-            tooth = int((math.atan2(dy, dx) + math.pi) / (2 * math.pi) * 16) % 2 == 0
-            if distance <= 3.3:
-                c.set(x, y, "J" if dx + dy < -2 else "O")
-            elif distance <= 4.3:
-                c.set(x, y, "n" if dx + dy < 0 else "m")
-            elif distance <= 5.1 and tooth:
-                c.set(x, y, "M")
-    for x, y in ((5, 4), (4, 5), (6, 5), (5, 6)):
-        c.set(x, y, "y")
-    c.set(5, 5, "w")
+            if distance <= radius - 1.2:
+                lit = dx + dy
+                c.set(x, y, "w" if lit < -radius * 0.9 else "y" if lit < radius * 0.5 else "V")
+            elif distance <= radius:
+                c.set(x, y, "V" if dx + dy < 0 else "Y")
+    if mark:
+        x, y = round(cx), round(cy)
+        for px, py in ((x, y - 1), (x - 1, y), (x, y), (x + 1, y), (x, y + 1)):
+            c.set(px, py, "Y")
+
+
+def coin() -> Image:
+    """The game's money: a brass coin with a stamped cross (not a bottle cap)."""
+    c = Canvas(11, 11)
+    coin_face(c, 5, 5, 4.6)
+    return c.outlined()
+
+
+def coin_stash() -> Image:
+    """A small stack of coins with one more lying in front."""
+    c = Canvas(13, 12)
+    for top in (8, 6, 4):
+        c.ellipse(5, top + 1, 4.5, 2, "Y")
+        c.ellipse(5, top, 4.5, 2, "y")
+        c.rect(2, top - 1, 4, 1, "w")
+    c.ellipse(5, 2, 4.5, 2, "V")
+    c.ellipse(5, 2, 3, 1.2, "y")
+    coin_face(c, 9.5, 8, 3.4, mark=False)
+    return c.outlined()
+
+
+def lucky_coin() -> Image:
+    """Perk icon: a coin with a hole for a string and a four-leaf clover stamped on it."""
+    c = Canvas(16, 16)
+    coin_face(c, 7.5, 8.5, 6.5, mark=False)
+    c.line(7, 0, 7, 2, "S")
+    c.set(7, 3, "K")
+    for x, y in ((6, 7), (9, 7), (6, 10), (9, 10)):
+        c.ellipse(x, y, 1.3, 1.3, "G")
+    c.rect(7, 8, 2, 2, "G")
+    c.line(8, 10, 9, 13, "x")
     return c.outlined()
 
 
@@ -1148,8 +1176,7 @@ def boost_icons() -> dict[str, Image]:
         c.ellipse(7, 9, 4, 3, "c")
         c.rect(6, 3, 4, 3, "B")
         c.rect(5, 5, 6, 1, "y")
-        c.ellipse(8, 11, 2.4, 2.4, "O")
-        c.set(8, 11, "y")
+        coin_face(c, 8, 11, 2.6, mark=False)
 
     def notes(c: Canvas) -> None:
         c.rect(3, 2, 10, 13, "w")
@@ -1191,5 +1218,6 @@ def frames() -> dict[str, Image]:
         **objects(), **patches(), **boost_icons(),
         "projectiles/spit": acid_spit(), "projectiles/ice_shard": ice_shard(),
         "projectiles/spore": spore(), "projectiles/sand": sand_blast(),
-        "ui/cap": cap(), "pickups/cap": cap(),
+        "ui/cap": coin(), "pickups/cap": coin(),
+        "pickups/caps_stash": coin_stash(), "passives/lucky_cap": lucky_coin(),
     }

@@ -194,7 +194,7 @@ certbot renew --dry-run
 systemd-run --wait --pipe --collect --uid=wasteland -p EnvironmentFile=/etc/wasteland/wasteland.env -p WorkingDirectory=/var/www/webii/wasteland.lol/frpg/server /var/www/webii/wasteland.lol/frpg/server/.venv/bin/python -m app.services.admin grant ID_ИЛИ_ПОЧТА
 ```
 
-`revoke ID_ИЛИ_ПОЧТА` снимает права, `list` показывает всех админов. После выдачи обновите страницу: в настройках появится кнопка «Админ-панель» (статистика, игроки, выдача крышек и изумрудов, подозрительные забеги, журнал действий). Все выдачи и смены прав пишутся в таблицу `admin_actions`. Локально то же самое: `make admin WHO=…`, `make admin-revoke WHO=…`, `make admins`.
+`revoke ID_ИЛИ_ПОЧТА` снимает права, `list` показывает всех админов. После выдачи обновите страницу: в настройках появится кнопка «Админ-панель» (статистика, игроки, выдача монет и изумрудов, подозрительные забеги, журнал действий). Все выдачи и смены прав пишутся в таблицу `admin_actions`. Локально то же самое: `make admin WHO=…`, `make admin-revoke WHO=…`, `make admins`.
 
 ## 8. Бэкапы и восстановление
 
