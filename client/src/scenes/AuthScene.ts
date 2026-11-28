@@ -35,7 +35,7 @@ export class AuthScene extends Phaser.Scene {
       <section class="auth-card" aria-labelledby="auth-title">
         <div class="shelter-view" role="img" aria-label="Закат над пустошью и вход в убежище"></div>
         <div class="auth-eyebrow">УБЕЖИЩЕ · ДОСТУП</div>
-        <h1 id="auth-title">ПУСТОШЬ</h1>
+        <h1 id="auth-title">МЕРТВОЗЕМЬЕ</h1>
         <p class="auth-intro">${this.linking ? 'Привяжите вход, чтобы сохранить доступ к аккаунту.' : 'Выживите за пределами убежища. Начните новую игру или продолжите свою.'}</p>
         <p id="auth-status" class="auth-status" role="status">Подключаемся к серверу…</p>
         <div id="auth-linked" class="auth-linked" hidden><span>Вы вошли:</span><ul id="auth-identities" class="hub-identities"></ul></div>

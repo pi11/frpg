@@ -6,10 +6,10 @@ def setting = { String name -> System.getenv(name) ?: (project.findProperty(name
 def appLinkHost = setting('WASTELAND_APP_LINK_HOST') ?: 'localhost'
 
 android {
-    namespace = "com.wasteland.game"
+    namespace = "com.deadland.game"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.wasteland.game"
+        applicationId "com.deadland.game"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode Integer.parseInt(setting('WASTELAND_VERSION_CODE') ?: '1')

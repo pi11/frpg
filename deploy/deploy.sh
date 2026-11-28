@@ -70,6 +70,9 @@ rsync -a --include='*.html' --exclude='*' client/dist/ "$web/"
 find "$web/assets" -maxdepth 1 -type f -mtime +30 -print0 | while IFS= read -r -d '' file; do
   [ -e "client/dist/assets/${file##*/}" ] || rm -f -- "$file"
 done
+# The page the old domain wasteland.lol shows (deploy/nginx/wasteland-moved.conf).
+install -d -o "$owner" "$base/moved"
+rsync -a --delete deploy/moved/ "$base/moved/"
 # New «Что нового» versions to the Telegram channel (TELEGRAM_CHANNEL_ID); a failure does not
 # undo the deploy, the next deploy posts what is still missing.
 systemd-run --quiet --wait --pipe --collect --uid=wasteland \

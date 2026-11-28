@@ -26,7 +26,7 @@ from app.config import get_settings
 from app.models.changelog import ChangelogPost
 
 CHANGELOG_PATH = Path(__file__).resolve().parents[3] / "changelog.json"
-GAME_NAME = "Пустошь"
+GAME_NAME = "Мертвоземье"
 #: A change that starts with a short label, such as «Ядовитые топи: …», gets it in bold.
 LABEL_LIMIT = 32
 

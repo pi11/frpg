@@ -15,7 +15,7 @@ from app.api.telegram import router as telegram_router
 from app.api.wellknown import router as wellknown_router
 from app.config import get_settings
 
-app = FastAPI(title="Пустошь API", version="0.0.0")
+app = FastAPI(title="Мертвоземье API", version="0.0.0")
 app.add_exception_handler(ApiError, api_error_handler)
 app.add_middleware(
     CORSMiddleware,

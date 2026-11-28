@@ -10,7 +10,7 @@
 | Секреты | `/etc/wasteland/` |
 | Бэкапы | `/var/lib/wasteland-backups/` |
 
-Домен в файлах — `wasteland.lol`. Если домен или путь другие, замените их в `deploy/nginx/*.conf`, `deploy/systemd/*.service` и `wasteland.env`; `deploy.sh` сам находит путь по своему расположению.
+Домен игры — `deadland.lol` (в nginx и `wasteland.env`); код по историческим причинам лежит в каталоге `/var/www/webii/wasteland.lol`, а системные имена (`wasteland`, `wasteland-api`, `/etc/wasteland`) остались прежними. Если домен или путь другие, замените их в `deploy/nginx/*.conf`, `deploy/systemd/*.service` и `wasteland.env`; `deploy.sh` сам находит путь по своему расположению.
 
 ## 1. Что нужно заранее
 
@@ -114,7 +114,7 @@ install -m 600 deploy/backup.env.example /etc/wasteland/backup.env
 Если nginx ещё нет ни одного чужого сайта, шаги те же. После каждого шага — `nginx -t`; перезагрузка идёт через `reload`, он не рвёт соединения других сайтов.
 
 ```bash
-DOMAIN=wasteland.lol
+DOMAIN=deadland.lol
 install -d /var/www/letsencrypt /etc/nginx/snippets
 install -d -o www-data -g adm -m 750 /var/log/nginx/wasteland
 install -m 644 deploy/logrotate/wasteland /etc/logrotate.d/wasteland-nginx
@@ -153,6 +153,33 @@ systemctl enable --now wasteland-cleanup.timer wasteland-backup.timer
 Перед обновлением с миграциями сделайте бэкап: `systemctl start wasteland-backup`. Предупредите игроков: забеги, идущие в момент обновления, могут получить флаг.
 
 `deploy.sh` обновляет код, собирает клиент, проверяет настройки, применяет миграции, перезапускает API, ждёт `/health` и только потом публикует клиент. Откат кода: `deploy/deploy.sh <прошлый коммит>`; миграции назад сам не откатывает. Если обновление меняет `content/`, забеги, начатые до перезапуска, получат флаг `content_hash_mismatch`.
+
+## 6а. Переезд с wasteland.lol на deadland.lol
+
+Один раз, на уже работающем сервере. Код и системные имена не меняются, меняются только домен в nginx и адреса в `wasteland.env`. Старый домен остаётся и переносит игроков: его страница передаёт сохранённый в браузере вход и настройки на новый домен (во фрагменте ссылки, на сервер он не уходит), иначе гости без ключа и почты потеряли бы прогресс.
+
+```bash
+cd /var/www/webii/wasteland.lol/frpg
+deploy/deploy.sh                      # новый код (выполняется ещё старая версия скрипта)
+# Страница переезда; следующие деплои обновляют её сами.
+install -d ../moved && rsync -a --delete deploy/moved/ ../moved/
+# 1. Новый домен: A/AAAA-записи deadland.lol уже смотрят на сервер.
+install -m 644 deploy/nginx/wasteland-http.conf /etc/nginx/sites-available/wasteland-http.conf
+nginx -t && systemctl reload nginx    # порт 80 теперь отвечает за deadland.lol
+certbot certonly --webroot -w /var/www/letsencrypt -d deadland.lol --deploy-hook 'nginx -t && systemctl reload nginx'
+# 2. Старый домен — на страницу переезда (его сертификат остаётся и продлевается как раньше).
+install -m 644 deploy/nginx/wasteland-moved.conf /etc/nginx/sites-available/
+install -m 644 deploy/nginx/wasteland.conf /etc/nginx/sites-available/wasteland.conf
+ln -s ../sites-available/wasteland-moved.conf /etc/nginx/sites-enabled/
+nginx -t && systemctl reload nginx
+certbot renew --dry-run
+```
+
+3. В `/etc/wasteland/wasteland.env`: `PUBLIC_URL=https://deadland.lol`, в `CORS_ORIGINS` — `https://deadland.lol`, `MAIL_FROM="Мертвоземье <login@deadland.lol>"`. Почта: добавьте `deadland.lol` в Resend и внесите его SPF, DKIM и DMARC в DNS (раздел 7) — пока домен не подтверждён, письма не уйдут. Затем `systemctl restart wasteland-api`.
+4. Вебхук Telegram на новый адрес — команда `telegram_webhook set` из раздела 7 (путь к коду тот же). Telegram не следует за перенаправлениями, без этого вход через бота не работает. В @BotFather поменяйте имя и описание бота и название канала, если в них была «Пустошь».
+5. Проверка: `https://deadland.lol/api/v1/health` → `ok`; в браузере, где вы играли на старом домене, откройте `https://wasteland.lol` — откроется deadland.lol уже с вашим аккаунтом, адрес без `#move=…`; `https://wasteland.lol/help` ведёт на `https://deadland.lol/help`.
+
+Старые ссылки входа из писем (`/login?token=…`) тоже переносятся. Если в браузере на новом домене уже есть вход, перенос его не трогает. **Откат:** `rm /etc/nginx/sites-enabled/wasteland-moved.conf`, верните из git прошлые `wasteland.conf` и `wasteland-http.conf` и старый `PUBLIC_URL`.
 
 ## 7. Почта и Telegram (если включаете)
 

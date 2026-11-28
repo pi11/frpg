@@ -13,11 +13,13 @@ import { LevelUpScene } from './scenes/LevelUpScene';
 import { ResultScene } from './scenes/ResultScene';
 import { RunScene } from './scenes/RunScene';
 import { initSession } from './api/auth';
+import { takeMovedStorage } from './platform/move';
 import { platformTokenStore } from './platform/tokenStore';
 import { preparePlatform, setupPlatform } from './platform/native';
 import { gameSize } from './ui/layout';
 import './style.css';
 
+takeMovedStorage();
 await Promise.all([initSession(platformTokenStore()), preparePlatform()]);
 
 /** The room left for the game inside the safe-area padding (camera cutout, gesture bar). */

@@ -5,6 +5,7 @@ import {
 } from '../api/auth';
 import { memoryTokenStore } from '../pages/memoryStore';
 import { magicTokenFrom } from './links';
+import { importMovedStorage } from './move';
 import type { TokenStore } from './tokenStore';
 
 function memoryStore(initial: Record<string, string> = {}): TokenStore & { data: Record<string, string> } {
@@ -84,5 +85,38 @@ describe('account deletion page', () => {
     expect(session()).toBeNull();
     saveSession({ ...pair, user_id: 'u2' });
     expect(JSON.parse(game.data['wasteland.auth.v1']!).user_id).toBe('u1');
+  });
+});
+
+describe('move from the old domain', () => {
+  function storage(initial: Record<string, string> = {}) {
+    const data = new Map(Object.entries(initial));
+    return { data, getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value); } };
+  }
+  // The same encoding as deploy/moved/move.js.
+  const carried = (data: Record<string, unknown>) => `#move=${encodeURIComponent(JSON.stringify(data))}`;
+
+  it('takes the session and settings once into an empty browser', () => {
+    const target = storage();
+    const hash = carried({ 'wasteland.auth.v1': JSON.stringify(pair), 'wasteland.settings.v1': '{"music":0.5}', other: 'x' });
+    expect(importMovedStorage(hash, target)).toBe(2);
+    expect(JSON.parse(target.data.get('wasteland.auth.v1')!)).toMatchObject({ user_id: pair.user_id });
+    expect(target.data.has('other')).toBe(false);
+  });
+
+  it('never replaces a session the new domain already has', () => {
+    const target = storage({ 'wasteland.auth.v1': 'mine' });
+    expect(importMovedStorage(carried({ 'wasteland.auth.v1': 'theirs', 'wasteland.tempo.v1': '1' }), target)).toBe(0);
+    expect(target.data.get('wasteland.auth.v1')).toBe('mine');
+    expect(target.data.has('wasteland.tempo.v1')).toBe(false);
+  });
+
+  it('ignores other fragments and broken data', () => {
+    const target = storage();
+    expect(importMovedStorage('#help', target)).toBe(0);
+    expect(importMovedStorage('#move=%E0%A4%A', target)).toBe(0);
+    expect(importMovedStorage('#move=%5B1%5D', target)).toBe(0);
+    expect(importMovedStorage(carried({ 'wasteland.auth.v1': 5 }), target)).toBe(0);
+    expect(target.data.size).toBe(0);
   });
 });

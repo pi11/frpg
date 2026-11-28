@@ -31,7 +31,7 @@ async def send_login_email(email: str, link: str, code: str, challenge_id: uuid.
     payload = {
         "from": settings.mail_from,
         "to": [email],
-        "subject": "Вход в Пустошь",
+        "subject": "Вход в Мертвоземье",
         "html": html,
         "text": plain,
     }

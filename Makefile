@@ -49,7 +49,7 @@ android-debug:
 	cd client/android && ./gradlew --quiet assembleDebug
 	adb reverse tcp:8000 tcp:8000
 	adb install -r client/android/app/build/outputs/apk/debug/app-debug.apk
-	adb shell am start -n com.wasteland.game/.MainActivity
+	adb shell am start -n com.deadland.game/.MainActivity
 
 # Signed release bundle for Google Play in one command:
 #   ANDROID_PUBLIC_URL=https://game.example.com WASTELAND_KEYSTORE=... make android-aab

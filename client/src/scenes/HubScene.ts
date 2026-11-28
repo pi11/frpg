@@ -61,9 +61,9 @@ const LOCK = ['............', '....####....', '...#....#...', '...#....#...', '.
   '..###..###..', '..###..###..', '..####.###..', '..########..', '..########..', '............'] as const;
 
 const TABS = [
-  ['run', 'Вылазка', 'Выберите героя и локацию и отправляйтесь в Пустошь.'],
+  ['run', 'Вылазка', 'Выберите героя и локацию и отправляйтесь в Мертвоземье.'],
   ['daily', 'Задания', 'Новые каждый день, за выполнение — изумруды.'],
-  ['heroes', 'Герои', 'У каждого своё оружие и характер. Новых героев открывают успехи в Пустоши.'],
+  ['heroes', 'Герои', 'У каждого своё оружие и характер. Новых героев открывают успехи в Мертвоземье.'],
   ['upgrades', 'Улучшения', 'Постоянные улучшения за крышки. Действуют в каждом забеге.'],
   ['shop', 'За изумруды', 'Новое оружие и перки для карточек забега, слоты и особые вещи.'],
   ['achievements', 'Достижения', 'Награды за подвиги и странные поступки.'],
@@ -154,7 +154,7 @@ export class HubScene extends Phaser.Scene {
       <section class="auth-card hub-card" aria-labelledby="hub-title">
         <button id="hub-fullscreen" class="hub-fullscreen" type="button" hidden></button>
         <div class="auth-eyebrow">УБЕЖИЩЕ · ТЕРМИНАЛ</div>
-        <h1 id="hub-title">ПУСТОШЬ</h1>
+        <h1 id="hub-title">МЕРТВОЗЕМЬЕ</h1>
         <p id="hub-status" class="auth-status" role="status">Загружаем профиль…</p>
         <div id="hub-body" hidden>
           <dl class="hub-stats">
@@ -464,7 +464,7 @@ export class HubScene extends Phaser.Scene {
     this.el('hub-panel-locked').hidden = !locked;
     if (locked && isGated(tab)) {
       this.el('hub-locked-title').textContent = `${TABS.find(([id]) => id === tab)![1]}: пока закрыто`;
-      this.el('hub-locked-hint').textContent = `${tabHint(tab)}. Возвращайтесь из Пустоши — в убежище всё время появляется новое.`;
+      this.el('hub-locked-hint').textContent = `${tabHint(tab)}. Возвращайтесь из Мертвоземья — в убежище всё время появляется новое.`;
     }
     if (!locked) this.markVisited(tab);
     if (sound) {

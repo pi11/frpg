@@ -50,7 +50,7 @@ async def bot_start(message: Message, command: CommandObject) -> None:
         await message.answer("Ссылка для входа недействительна. Начните вход из игры заново.")
         return
     keyboard = InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="Войти в Пустошь", callback_data=f"login:{nonce}")
+        InlineKeyboardButton(text="Войти в Мертвоземье", callback_data=f"login:{nonce}")
     ]])
     await message.answer("Нажмите кнопку, чтобы подтвердить вход в игру.", reply_markup=keyboard)
 

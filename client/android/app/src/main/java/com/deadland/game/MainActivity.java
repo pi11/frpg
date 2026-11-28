@@ -1,4 +1,4 @@
-package com.wasteland.game;
+package com.deadland.game;
 
 import android.os.Bundle;
 import androidx.core.view.WindowCompat;
