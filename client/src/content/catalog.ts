@@ -1,4 +1,4 @@
-import { enemyBehaviors, pickupEffects, weaponBehaviors } from '../behaviors/registry';
+import { enemyBehaviors, pickupEffects, traitTriggers, weaponBehaviors } from '../behaviors/registry';
 import {
   AchievementSchema, BalanceSchema, BoostSchema, ContractSchema, DailyTemplateSchema, EnemySchema, HeroSchema, LandmarkSchema, LocationSchema, PassiveSchema, PickupSchema,
   StructureSchema, UpgradeSchema, WeaponSchema,
@@ -160,6 +160,18 @@ export function validateContent(files: Record<string, unknown>): Catalog {
     if (weapons[hero.startingWeapon]!.evolved) {
       throw new Error(`hero ${hero.id}: starting weapon cannot be evolved`);
     }
+    if (hero.ranks.length !== balance.heroXp.rankCosts.length) {
+      throw new Error(`hero ${hero.id}: needs ${balance.heroXp.rankCosts.length} ranks, one per balance.heroXp.rankCosts`);
+    }
+    hero.ranks.forEach(({ trait }, index) => {
+      const where = `hero ${hero.id} rank ${index + 1}`;
+      const trigger = traitTriggers[trait.trigger.type];
+      if (!trigger) throw new Error(`${where}: unknown trigger ${trait.trigger.type}`);
+      trigger.paramsSchema.parse(trait.trigger.params);
+      const effect = pickupEffects[trait.effect.type];
+      if (!effect || trait.effect.type === 'chest') throw new Error(`${where}: effect ${trait.effect.type} cannot be a trait`);
+      effect.paramsSchema.parse(trait.effect.params);
+    });
   }
   for (const pickup of Object.values(pickups)) {
     const effect = pickupEffects[pickup.effect.type];

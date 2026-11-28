@@ -11,6 +11,7 @@ byte-identical images and WAVs (all randomness is seeded).
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import random
 import shutil
@@ -209,6 +210,9 @@ def sprite_frames() -> dict[str, Image]:
         "fx/dust": numbered("burst", [more.dust(i) for i in range(5)]),
         "fx/heal": numbered("burst", [more.heal_ring(i) for i in range(4)]),
         **{f"heroes/{name}": hero_frames(*parts) for name, parts in heroes.HEROES.items()},
+        **{f"heroes/{name}_r{rank}": hero_frames(functools.partial(draw, rank=rank), residue, seed)
+           for name, (draw, residue, seed) in heroes.HEROES.items()
+           for rank in range(1, heroes.MAX_RANK + 1)},
         **extra.animations(),
         **heavy.animations(),
         **{f"enemies/{name}": with_death([draw(i) for i in range(4)], residue, seed)

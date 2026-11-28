@@ -1299,5 +1299,111 @@
    ],
    "expected": 22
   }
+ ],
+ "heroXp": [
+  {
+   "rules": {
+    "base": 5,
+    "perMinute": 3,
+    "perElite": 4,
+    "bossBonus": 40
+   },
+   "duration": 0,
+   "elites": 0,
+   "boss_killed": false,
+   "multiplier": 1,
+   "expected": 5
+  },
+  {
+   "rules": {
+    "base": 5,
+    "perMinute": 3,
+    "perElite": 4,
+    "bossBonus": 40
+   },
+   "duration": 59,
+   "elites": 0,
+   "boss_killed": false,
+   "multiplier": 1,
+   "expected": 5
+  },
+  {
+   "rules": {
+    "base": 5,
+    "perMinute": 3,
+    "perElite": 4,
+    "bossBonus": 40
+   },
+   "duration": 60,
+   "elites": 1,
+   "boss_killed": false,
+   "multiplier": 1,
+   "expected": 12
+  },
+  {
+   "rules": {
+    "base": 5,
+    "perMinute": 3,
+    "perElite": 4,
+    "bossBonus": 40
+   },
+   "duration": 552,
+   "elites": 3,
+   "boss_killed": true,
+   "multiplier": 1,
+   "expected": 84
+  },
+  {
+   "rules": {
+    "base": 5,
+    "perMinute": 3,
+    "perElite": 4,
+    "bossBonus": 40
+   },
+   "duration": 552,
+   "elites": 3,
+   "boss_killed": true,
+   "multiplier": 1.4,
+   "expected": 118
+  },
+  {
+   "rules": {
+    "base": 5,
+    "perMinute": 3,
+    "perElite": 4,
+    "bossBonus": 40
+   },
+   "duration": 300,
+   "elites": 2,
+   "boss_killed": false,
+   "multiplier": 1.8,
+   "expected": 50
+  },
+  {
+   "rules": {
+    "base": 5,
+    "perMinute": 3,
+    "perElite": 4,
+    "bossBonus": 40
+   },
+   "duration": 179,
+   "elites": 1,
+   "boss_killed": false,
+   "multiplier": 1.4,
+   "expected": 21
+  },
+  {
+   "rules": {
+    "base": 5,
+    "perMinute": 3,
+    "perElite": 4,
+    "bossBonus": 40
+   },
+   "duration": 37,
+   "elites": 0,
+   "boss_killed": false,
+   "multiplier": 1.8,
+   "expected": 9
+  }
  ]
 }

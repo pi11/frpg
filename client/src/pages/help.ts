@@ -57,6 +57,7 @@ function render(atlas: Atlas | null): void {
     hero.description,
     `Начинает с: ${weapons[hero.startingWeapon]?.name ?? hero.startingWeapon}`,
     `Как открыть: ${unlockText(hero.unlock)}`,
+    ...hero.ranks.map((rank, index) => `Уровень ${index + 1} — ${rank.trait.name}: ${rank.trait.description}`),
   ])).join(''));
 
   const guns = Object.values(weapons);

@@ -133,6 +133,18 @@ body.crt::after {
 .hub-hero-text { flex: 1; }
 .hub-hero-text strong { color: var(--term-bright); font-weight: normal; }
 .hub-hero-text small { display: block; margin-top: 6px; color: var(--term-dim); line-height: 1.6; }
+.hub-hero-rank { margin: -4px 0 0; padding: 10px 12px; border: 1px solid var(--term-line); border-top: none; background: var(--term-bg); }
+.hub-hero-rank p { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--term-dim); }
+.hub-hero-rank p strong { color: var(--term-bright); font-weight: normal; }
+.hub-hero-rank img { width: 24px; height: 24px; image-rendering: pixelated; }
+.hub-hero-rank details { margin-top: 8px; }
+.hub-hero-rank summary { cursor: pointer; color: var(--term-dim); }
+.hub-hero-ranks { margin: 8px 0 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
+.hub-hero-ranks small { display: block; margin-top: 2px; color: var(--term-dim); line-height: 1.5; }
+.hub-hero-ranks strong { font-weight: normal; }
+.hub-rank-done strong { color: var(--term-bright); }
+.hub-rank-next strong { color: var(--term-warn); }
+.hub-rank-later { opacity: 0.6; }
 .hub-hero-text .hub-hero-lock { color: var(--term-warn); }
 .hub-hero-text ul { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 0; padding: 0; list-style: none; }
 .hub-hero-text .good { color: #9bff6e; }

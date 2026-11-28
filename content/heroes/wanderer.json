@@ -36,5 +36,136 @@
     "headStart": 0,
     "buffDuration": 0,
     "landmarkSpeed": 0
-  }
+  },
+  "ranks": [
+    {
+      "stats": [
+        {
+          "stat": "maxHp",
+          "mod": "flat",
+          "value": 10
+        }
+      ],
+      "trait": {
+        "name": "Второе дыхание",
+        "description": "Когда здоровья остаётся меньше 30 %, восстанавливает 15 % (не чаще раза в минуту).",
+        "trigger": {
+          "type": "lowHp",
+          "params": {
+            "below": 0.3,
+            "cooldownMs": 60000
+          }
+        },
+        "effect": {
+          "type": "heal",
+          "params": {
+            "fraction": 0.15
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "moveSpeed",
+          "mod": "flat",
+          "value": 5
+        }
+      ],
+      "trait": {
+        "name": "Запасливый",
+        "description": "Каждые 150 убийств находит 3–5 монет.",
+        "trigger": {
+          "type": "kills",
+          "params": {
+            "every": 150
+          }
+        },
+        "effect": {
+          "type": "caps",
+          "params": {
+            "amount": [
+              3,
+              5
+            ]
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "damage",
+          "mod": "flat",
+          "value": 1
+        }
+      ],
+      "trait": {
+        "name": "Чутьё бродяги",
+        "description": "Раз в 1,5 минуты притягивает весь опыт и монеты на карте.",
+        "trigger": {
+          "type": "timer",
+          "params": {
+            "everyMs": 90000
+          }
+        },
+        "effect": {
+          "type": "magnet",
+          "params": {}
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "luck",
+          "mod": "flat",
+          "value": 0.05
+        }
+      ],
+      "trait": {
+        "name": "Привычка выживать",
+        "description": "Каждое повышение уровня лечит 5 % здоровья.",
+        "trigger": {
+          "type": "levelUp",
+          "params": {}
+        },
+        "effect": {
+          "type": "heal",
+          "params": {
+            "fraction": 0.05
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "maxHp",
+          "mod": "flat",
+          "value": 15
+        },
+        {
+          "stat": "damage",
+          "mod": "flat",
+          "value": 1
+        }
+      ],
+      "trait": {
+        "name": "Последний патрон",
+        "description": "Смерть мини-босса или босса взрывает всё вокруг: 40 урона.",
+        "trigger": {
+          "type": "eliteKill",
+          "params": {}
+        },
+        "effect": {
+          "type": "blast",
+          "params": {
+            "damage": 40,
+            "radius": 100
+          }
+        }
+      }
+    }
+  ]
 }

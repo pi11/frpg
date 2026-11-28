@@ -9,6 +9,7 @@ from app.services.economy import (
     accepted_elites,
     difficulty_reward,
     emerald_reward,
+    hero_xp,
     new_milestones,
     open_items,
     record_win,
@@ -34,6 +35,14 @@ def test_run_reward_vectors() -> None:
         assert run_reward(
             case["rules"], case["duration"], case["kills"], case["wave"],
             case["boss_killed"], case["picked_caps"], case["multiplier"],
+        ) == case["expected"], case
+
+
+def test_hero_xp_vectors() -> None:
+    for case in VECTORS["heroXp"]:
+        assert hero_xp(
+            case["rules"], case["duration"], case["elites"], case["boss_killed"],
+            case["multiplier"],
         ) == case["expected"], case
 
 

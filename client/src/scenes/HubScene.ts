@@ -3,7 +3,7 @@ import { accountKey, ApiRequestError, authMethods, deleteAccount, loginByKey, sa
 import { VERSION } from '../changelog';
 import { openExternal } from '../platform/native';
 import { identityLines } from '../api/identities';
-import { buyBoost, buyUnlock, buyUpgrade, claimAchievement, claimDaily, getProfile, startRun, type Profile } from '../api/game';
+import { buyBoost, buyHeroRank, buyUnlock, buyUpgrade, claimAchievement, claimDaily, getProfile, startRun, type Profile } from '../api/game';
 import { getCatalog } from '../content/catalog';
 import { orderedLocations } from '../content/locations';
 import { bundledContentHash } from '../content/hash';
@@ -14,6 +14,7 @@ import type {
 import { heroTraits, statBonus } from '../content/statText';
 import { ATLAS, HUB_MUSIC, TUNES } from '../assets';
 import { upgradeCost } from '../economy';
+import { clampRank, rankSprite } from '../systems/heroRanks';
 import { applyCrt, settings, updateSettings } from '../settings';
 import { fullscreenAvailable, isFullscreen, toggleFullscreen } from '../platform/fullscreen';
 import { shelterState } from '../inputState';
@@ -377,6 +378,11 @@ export class HubScene extends Phaser.Scene {
       this.render(this.profile);
     };
     this.el('hub-heroes').onclick = (event) => {
+      const rank = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-rank]');
+      if (rank?.dataset.rank) {
+        void this.act(() => this.buyRank(rank.dataset.rank!));
+        return;
+      }
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-hero]');
       if (!button?.dataset.hero || !this.profile) return;
       this.hero = button.dataset.hero;
@@ -798,8 +804,9 @@ export class HubScene extends Phaser.Scene {
     const list = Object.values(heroes);
     const basic = list.find((hero) => hero.unlock.type === 'default')!;
     if (!profile.unlocked_heroes.includes(this.hero)) this.hero = basic.id;
+    const rankOf = (hero: HeroDefinition): number => clampRank(hero, profile.hero_ranks?.[hero.id] ?? 0);
     const picture = (hero: HeroDefinition, frame = ''): string =>
-      this.textures.getBase64(ATLAS, `${hero.sprite}${frame}`);
+      this.textures.getBase64(ATLAS, `${rankSprite(hero, rankOf(hero))}${frame}`);
     const ordered = [basic, ...list.filter((hero) => hero !== basic)
       .sort((a, b) => Number(profile.unlocked_heroes.includes(b.id)) - Number(profile.unlocked_heroes.includes(a.id)))];
     this.el('hub-heroes').innerHTML = ordered.map((hero) => {
@@ -815,11 +822,31 @@ export class HubScene extends Phaser.Scene {
         <small>${escapeHtml(hero.description)}</small>
         <small>Оружие: ${escapeHtml(weapons[hero.startingWeapon]!.name)}</small>
         ${open ? '' : `<small class="hub-hero-lock">${escapeHtml(this.heroCondition(hero, profile))}</small>`}
-        <ul>${traits(good, 'good')}${traits(bad, 'bad')}</ul></span></button></li>`;
+        <ul>${traits(good, 'good')}${traits(bad, 'bad')}</ul></span></button>
+        ${open ? this.heroRanks(hero, rankOf(hero), profile.hero_xp?.[hero.id] ?? 0) : ''}</li>`;
     }).join('');
     const hero = heroes[this.hero]!;
     this.el('hub-hero').innerHTML = `<img alt="" src="${picture(hero)}"><span><strong>${escapeHtml(hero.name)}</strong>
       <small>${escapeHtml(hero.description)}</small></span><span class="hub-level">Сменить</span>`;
+  }
+
+  /** Rank, experience, the next rank's price and what every rank gives. */
+  private heroRanks(hero: HeroDefinition, rank: number, xp: number): string {
+    const costs = getCatalog().balance.heroXp.rankCosts;
+    const cost = costs[rank];
+    const ranks = hero.ranks.map((item, index) => {
+      const state = index < rank ? 'done' : index === rank ? 'next' : 'later';
+      const stats = item.stats.map((effect) => statBonus(effect.stat, effect.value, effect.mod)).join(', ');
+      return `<li class="hub-rank-${state}"><strong>${index + 1}. ${escapeHtml(item.trait.name)}</strong>
+        <small>${escapeHtml(item.trait.description)}</small><small>${escapeHtml(stats)}</small></li>`;
+    }).join('');
+    const button = cost === undefined
+      ? '<span class="hub-level">Максимальный уровень</span>'
+      : `<button type="button" data-rank="${escapeHtml(hero.id)}" ${xp >= cost ? '' : 'disabled'}>
+          Повысить до ${rank + 1}: ${cost} опыта</button>`;
+    return `<div class="hub-hero-rank"><p><img alt="" src="${this.textures.getBase64(ATLAS, 'ui/rank')}">
+      <span><strong>Уровень ${rank}/${costs.length}</strong> · опыт героя: ${xp}</span></p>${button}
+      <details><summary>Что даёт каждый уровень</summary><ol class="hub-hero-ranks">${ranks}</ol></details></div>`;
   }
 
   private renderItems(profile: Profile): void {
@@ -1080,6 +1107,21 @@ export class HubScene extends Phaser.Scene {
     this.scene.restart();
   }
 
+  private async buyRank(heroId: string): Promise<void> {
+    if (!this.profile) return;
+    try {
+      this.render(await buyHeroRank(heroId, this.profile.version));
+      playSfx('sfx/level_up');
+      const hero = getCatalog().heroes[heroId];
+      this.status(`${hero?.name ?? heroId}: уровень ${this.profile.hero_ranks?.[heroId] ?? 0}.`);
+    } catch (error) {
+      if (error instanceof ApiRequestError && error.status === 409) {
+        this.render(await getProfile());
+      }
+      throw error;
+    }
+  }
+
   private async buyBoost(id: string): Promise<void> {
     if (!this.profile) return;
     try {
@@ -1174,6 +1216,7 @@ export class HubScene extends Phaser.Scene {
       runId: run.run_id, contentHash, upgrades: { ...this.profile.upgrades },
       openItems: [...this.profile.open_items], achievements: [...this.profile.achievements],
       speed: this.runSpeed(this.profile), boosts: [...(run.boosts ?? [])],
+      heroRank: this.profile.hero_ranks?.[this.hero] ?? 0,
       contractId: run.mode === 'contract' ? run.contract_id ?? undefined : undefined,
     };
     this.scene.start('Run', data);

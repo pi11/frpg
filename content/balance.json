@@ -46,6 +46,19 @@
     "base": 5,
     "growth": 1.33
   },
+  "heroXp": {
+    "base": 5,
+    "perMinute": 3,
+    "perElite": 4,
+    "bossBonus": 40,
+    "rankCosts": [
+      30,
+      60,
+      100,
+      150,
+      220
+    ]
+  },
   "reward": {
     "base": 5,
     "perSecond": 0.25,

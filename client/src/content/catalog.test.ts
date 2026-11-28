@@ -247,6 +247,12 @@ describe('assets referenced by content', () => {
       needFrame(`${actor.sprite}/walk_0`);
       needFrame(`${actor.sprite}/death_0`);
     }
+    for (const hero of Object.values(content.heroes)) {
+      hero.ranks.forEach((_, index) => {
+        for (const frame of ['', '/walk_0', '/idle_0', '/death_0']) needFrame(`${hero.sprite}_r${index + 1}${frame}`);
+      });
+    }
+    needFrame('ui/rank');
     for (const hero of Object.values(content.heroes)) needFrame(`${hero.sprite}/idle_0`);
     needFile('ui/shelter.png');
     for (const weapon of Object.values(content.weapons)) {

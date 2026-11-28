@@ -8,7 +8,7 @@ import pytest
 from app.models.auth import Profile
 from app.models.run import Run
 from app.services.content import get_content
-from app.services.economy import run_reward, upgrade_cost
+from app.services.economy import hero_xp, run_reward, upgrade_cost
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -183,6 +183,52 @@ async def test_honest_run_gets_exact_reward_without_flags(api: dict[str, object]
     assert result.json()["flags"] == []
     assert result.json()["reward_caps"] == expected
     assert result.json()["profile"]["best_time_s"] == 130
+    # Two full minutes, no mini-boss: the hero gets its experience, the replay repeats it.
+    xp = hero_xp(get_content().balance["heroXp"], 130, 0, False)
+    assert result.json()["hero_xp"] == xp
+    assert result.json()["profile"]["hero_xp"] == {"wanderer": xp}
+    again = await client.post(
+        f"/api/v1/runs/{started['run_id']}/finish", json=summary, headers=auth
+    )
+    assert again.json()["hero_xp"] == xp
+    assert again.json()["profile"]["hero_xp"] == {"wanderer": xp}
+
+
+@pytest.mark.anyio
+async def test_hero_ranks_cost_that_hero_experience(api: dict[str, object]) -> None:
+    client: httpx.AsyncClient = api["client"]  # type: ignore[assignment]
+    factory: async_sessionmaker[AsyncSession] = api["factory"]  # type: ignore[assignment]
+    guest = (await client.post("/api/v1/auth/guest")).json()
+    auth = headers(guest)
+    costs = get_content().balance["heroXp"]["rankCosts"]
+
+    async def rank_up(hero: str, version: int) -> httpx.Response:
+        return await client.post(
+            f"/api/v1/heroes/{hero}/rank", json={"expected_version": version}, headers=auth,
+        )
+
+    assert (await rank_up("nobody", 0)).status_code == 404
+    locked = await rank_up("spark", 0)
+    assert locked.status_code == 403 and locked.json()["code"] == "locked"
+    poor = await rank_up("wanderer", 0)
+    assert poor.status_code == 409 and poor.json()["message"] == "Недостаточно опыта героя"
+    async with factory() as session:
+        row = await session.get(Profile, UUID(guest["user_id"]))
+        assert row is not None
+        # Experience of another hero does not count.
+        row.data = {"hero_xp": {"wanderer": sum(costs) + 7, "spark": 999}}
+        await session.commit()
+    stale = await rank_up("wanderer", 5)
+    assert stale.status_code == 409
+    profile = (await client.get("/api/v1/profile", headers=auth)).json()
+    for rank in range(1, len(costs) + 1):
+        bought = await rank_up("wanderer", profile["version"])
+        assert bought.status_code == 200, bought.json()
+        profile = bought.json()
+        assert profile["hero_ranks"] == {"wanderer": rank}
+    assert profile["hero_xp"] == {"wanderer": 7, "spark": 999}
+    maxed = await rank_up("wanderer", profile["version"])
+    assert maxed.status_code == 409 and maxed.json()["message"] == "Достигнут максимальный уровень"
 
 
 @pytest.mark.anyio

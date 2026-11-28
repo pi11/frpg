@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import vectors from '../../testdata/economy_vectors.json';
 import { bundledContentHash, contentDigest } from './content/hash';
 import { getCatalog } from './content/catalog';
-import { emeraldReward, runReward, upgradeCost } from './economy';
+import { emeraldReward, heroXp, runReward, upgradeCost } from './economy';
 
 // The same file is checked by server/tests/test_economy.py.
 describe('economy formulas match the server', () => {
@@ -27,6 +27,14 @@ describe('economy formulas match the server', () => {
       expect(emeraldReward(item.rates, item.milestones, {
         elites: item.elites, bossKilled: item.boss_killed, firstBoss: item.first_boss,
         passed: item.passed,
+      }), JSON.stringify(item)).toBe(item.expected);
+    }
+  });
+
+  it('gives hero experience like the server', () => {
+    for (const item of vectors.heroXp) {
+      expect(heroXp(item.rules, {
+        duration: item.duration, elites: item.elites, bossKilled: item.boss_killed, multiplier: item.multiplier,
       }), JSON.stringify(item)).toBe(item.expected);
     }
   });

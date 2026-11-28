@@ -18,6 +18,8 @@ import { autopilotDirection, type Threat } from '../systems/autopilot';
 import { keepAwake } from '../platform/wakeLock';
 import { settings } from '../settings';
 import { enemyPace, refillBudget, softCap } from '../systems/limits';
+import { HeroTraits, rankSprite, rankStats } from '../systems/heroRanks';
+import type { TraitEvent } from '../behaviors/traits/triggers';
 import { Rng } from '../systems/rng';
 import { availableEvolutions, evolutionSource, type EvolutionOption } from '../systems/evolutions';
 import { COLORS, textStyle } from '../ui/theme';
@@ -112,6 +114,8 @@ export interface RunData {
   boosts?: string[];
   /** A short contract on this location instead of the full run (the server stored the mode). */
   contractId?: string;
+  /** Bought rank of the hero (profile.hero_ranks): stats, look and traits. */
+  heroRank?: number;
 }
 
 /** Presentation constants (not balance). */
@@ -246,6 +250,11 @@ export class RunScene extends Phaser.Scene {
 
   private catalog!: Catalog;
   private heroDefinition!: HeroDefinition;
+  /** Atlas key of the hero at its rank. */
+  private heroSprite = '';
+  private heroRankStats: HeroDefinition['ranks'][number]['stats'] = [];
+  private traits!: HeroTraits;
+  private traitsStarted = false;
   private location!: LocationDefinition;
   private hero!: Phaser.Physics.Arcade.Sprite;
   private enemies!: Phaser.Physics.Arcade.Group;
@@ -362,6 +371,10 @@ export class RunScene extends Phaser.Scene {
     this.objectiveSpawned = false;
     this.objectiveDone = false;
     this.heroDefinition = hero;
+    this.heroSprite = rankSprite(hero, data.heroRank ?? 0);
+    this.heroRankStats = rankStats(hero, data.heroRank ?? 0);
+    this.traits = new HeroTraits(hero, data.heroRank ?? 0);
+    this.traitsStarted = false;
     this.rng = new Rng(data.seed);
     this.weapons = new Map([[hero.startingWeapon, this.newWeaponState()]]);
     this.ownedPassives = new Map();
@@ -456,7 +469,7 @@ export class RunScene extends Phaser.Scene {
     this.ground = this.add.tileSprite(0, 0, this.scale.width, this.scale.height, this.location.groundSprite)
       .setOrigin(0).setScrollFactor(0).setDepth(-100);
     onLayoutChange(this, () => this.ground.setSize(this.scale.width, this.scale.height));
-    this.hero = this.physics.add.sprite(0, 0, ATLAS, this.heroDefinition.sprite).setDepth(10);
+    this.hero = this.physics.add.sprite(0, 0, ATLAS, this.heroSprite).setDepth(10);
     // The body stays small and sits on the feet of the taller sprite.
     (this.hero.body as Phaser.Physics.Arcade.Body).setSize(12, 14).setOffset(6, 9);
     this.cameras.main.setRoundPixels(true);
@@ -675,6 +688,11 @@ export class RunScene extends Phaser.Scene {
     if (this.finished) return;
     const delta = frameDelta * this.timeScale();
     this.elapsedMs += delta;
+    if (!this.traitsStarted) {
+      this.traitsStarted = true;
+      this.traitEvent({ type: 'start' });
+    }
+    this.traitEvent({ type: 'tick', now: this.elapsedMs });
     this.enemyPace = enemyPace(this.catalog.balance.run, this.elapsedMs / 1000);
     this.combat.now = this.elapsedMs;
     this.enemyContext.now = this.elapsedMs;
@@ -871,6 +889,11 @@ export class RunScene extends Phaser.Scene {
       if (upgrade.mod === 'flat') flat += upgrade.perLevel * level;
       else percent += upgrade.perLevel * level;
     }
+    for (const effect of this.heroRankStats) {
+      if (effect.stat !== key) continue;
+      if (effect.mod === 'flat') flat += effect.value;
+      else percent += effect.value;
+    }
     for (const boost of this.boosts) {
       for (const effect of boost.effects) {
         if (effect.stat !== key) continue;
@@ -998,7 +1021,7 @@ export class RunScene extends Phaser.Scene {
       * movementScale;
     this.hero.setVelocity(length > 0 ? (x / length) * speed : 0,
       length > 0 ? (y / length) * speed : 0);
-    const sprite = this.heroDefinition.sprite;
+    const sprite = this.heroSprite;
     if (length > 0) {
       if (x !== 0) this.hero.setFlipX(x < 0);
       this.hero.anims.play(animationKey(sprite, 'walk'), true);
@@ -1168,6 +1191,7 @@ export class RunScene extends Phaser.Scene {
     sprite.clearTint();
     sprite.disableBody(true, true);
     this.view.kills += 1;
+    this.traitEvent({ type: 'kill', elite: definition.role !== 'normal' });
     const healed = this.stat('killHeal');
     if (healed > 0) this.view.hp = Math.min(this.view.maxHp, this.view.hp + healed);
     if (definition.role !== 'normal' && !this.contract) {
@@ -1593,20 +1617,26 @@ export class RunScene extends Phaser.Scene {
 
   // --- map: bonuses, hazards, landmarks -----------------------------------------------
 
+  /** Icon and name of a timed bonus: its pickup, or the rank chevron for a hero trait. */
+  private buffLook(id: string): { sprite: string; name: string } {
+    const pickup = this.catalog.pickups[id];
+    return pickup ?? { sprite: 'ui/rank', name: this.traits.name(id) ?? '' };
+  }
+
   private updateBuffs(): void {
     const buffs: RunView['buffs'] = [];
     for (const [id, buff] of this.buffs) {
       const left = buff.until - this.elapsedMs;
       if (left <= 0) this.buffs.delete(id);
       else {
-        const { sprite, name } = this.catalog.pickups[id]!;
+        const { sprite, name } = this.buffLook(id);
         buffs.push({ sprite, name, text: statBonus(buff.stat, buff.amount),
           fraction: left / buff.durationMs });
       }
     }
     const shield = this.shotShield;
     if (shield && shield.until > this.elapsedMs) {
-      const { sprite, name } = this.catalog.pickups[shield.id]!;
+      const { sprite, name } = this.buffLook(shield.id);
       buffs.push({ sprite, name, text: 'пули не ранят', fraction: (shield.until - this.elapsedMs) / shield.durationMs });
     } else this.shotShield = null;
     this.view.buffs = buffs;
@@ -2218,6 +2248,7 @@ export class RunScene extends Phaser.Scene {
     if (this.view.xp < this.view.nextXp) return false;
     this.view.xp -= this.view.nextXp;
     this.view.level += 1;
+    this.traitEvent({ type: 'levelUp' });
     this.view.nextXp = Math.ceil(
       this.catalog.balance.xp.base * this.catalog.balance.xp.growth ** (this.view.level - 1),
     );
@@ -2344,6 +2375,7 @@ export class RunScene extends Phaser.Scene {
     this.hero.setTint(0xff7777);
     this.time.delayedCall(100, () => this.hero.clearTint());
     if (this.view.hp <= 0) this.die();
+    else this.traitEvent({ type: 'hurt', hpFraction: this.view.hp / this.view.maxHp, now: this.elapsedMs });
   }
 
   private revive(): void {
@@ -2370,7 +2402,7 @@ export class RunScene extends Phaser.Scene {
     this.physics.pause();
     this.hero.setVelocity(0, 0);
     playSfx('sfx/hero_death');
-    const death = animationKey(this.heroDefinition.sprite, 'death');
+    const death = animationKey(this.heroSprite, 'death');
     if (this.anims.exists(death)) this.hero.anims.play(death);
     this.time.delayedCall(HERO_DEATH_DELAY_MS, () => this.finish('death'));
   }
@@ -2393,7 +2425,7 @@ export class RunScene extends Phaser.Scene {
     const result: ResultData = {
       reason, seconds: this.view.seconds, kills: this.view.kills,
       level: this.view.level, seed: this.view.seed, runId: this.runId,
-      bossKilled: this.bossKilled, locationId: this.location.id,
+      bossKilled: this.bossKilled, locationId: this.location.id, heroId: this.heroDefinition.id,
       rewardBonus: this.boosts.reduce((sum, boost) => sum + (boost.rewardBonus ?? 0), 0),
       difficultyReward: this.difficulty.rewardMultiplier,
       contract: this.contract ? { id: this.contract.id, name: this.contract.name, done: this.objectiveDone } : undefined,
@@ -2422,10 +2454,18 @@ export class RunScene extends Phaser.Scene {
 
   // --- helpers -----------------------------------------------------------------------
 
-  private label(text: string, color: string): void {
+  /** Hero rank traits: a fired one does its effect and shows its name over the hero. */
+  private traitEvent(event: TraitEvent): void {
+    if (!this.traits.count || this.finished) return;
+    this.traits.handle(event, this.pickupContext)
+      .forEach((name, row) => this.label(name.toUpperCase(), COLORS.warn, row + 1));
+  }
+
+  /** `row` lifts the text by a line, so labels shown together do not overlap. */
+  private label(text: string, color: string, row = 0): void {
     const label = this.labels.find((item) => !item.visible);
     if (!label) return;
-    label.setText(text).setColor(color).setPosition(this.hero.x, this.hero.y - 14)
+    label.setText(text).setColor(color).setPosition(this.hero.x, this.hero.y - 14 - row * 10)
       .setAlpha(1).setVisible(true);
     this.tweens.add({
       targets: label, y: label.y - 18, alpha: 0, duration: 900,

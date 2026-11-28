@@ -121,7 +121,7 @@ def bob(frame: int | None, breath: int) -> int:
 
 # --- heroes ---------------------------------------------------------------------------
 
-def wanderer(frame: int | None, breath: int = 0) -> Image:
+def wanderer(frame: int | None, breath: int = 0, rank: int = 0) -> Image:
     """Weathered trail scout: short brim, split duster, satchel and a ready pistol."""
     p = Paint()
     b = bob(frame, breath)
@@ -174,10 +174,11 @@ def wanderer(frame: int | None, breath: int = 0) -> Image:
     p.rect(9, 4 + b, 8, 1, "a77c50")
     p.rect(6, 5 + b, 13, 1, "3e3935")
     p.rect(9, 5 + b, 8, 1, "9c7048")
+    GEAR["wanderer"](p, rank, b, frame if frame is not None else breath)
     return p.lit()
 
 
-def spark(frame: int | None, breath: int = 0) -> Image:
+def spark(frame: int | None, breath: int = 0, rank: int = 0) -> Image:
     """Mechanic: copper ponytail, brass goggles, teal overalls, wrench and an antenna pack."""
     p = Paint()
     b = bob(frame, breath)
@@ -224,10 +225,11 @@ def spark(frame: int | None, breath: int = 0) -> Image:
     p.rect(15, 7 + b, 1, 1, "2a1a14")
     p.rect(13, 9 + b, 2, 1, "b8543f")
     p.set(11, 8 + b, "d98a68")
+    GEAR["spark"](p, rank, b, frame if frame is not None else breath)
     return p.lit()
 
 
-def bruiser(frame: int | None, breath: int = 0) -> Image:
+def bruiser(frame: int | None, breath: int = 0, rank: int = 0) -> Image:
     """Huge scrap knight: welding mask, tyre shoulder guard, chain and a piston fist."""
     p = Paint()
     b = bob(frame, breath)
@@ -271,10 +273,11 @@ def bruiser(frame: int | None, breath: int = 0) -> Image:
     p.set(14, 7 + b, "3f444b")
     p.set(16, 7 + b, "3f444b")
     p.line(10, 2 + b, 12, 2 + b, "b8432f")
+    GEAR["bruiser"](p, rank, b, frame if frame is not None else breath)
     return p.lit()
 
 
-def marksman(frame: int | None, breath: int = 0) -> Image:
+def marksman(frame: int | None, breath: int = 0, rank: int = 0) -> Image:
     """Scout: ragged teal cloak and hood, glowing eyepiece and a very long rifle."""
     p = Paint()
     b = bob(frame, breath)
@@ -313,10 +316,11 @@ def marksman(frame: int | None, breath: int = 0) -> Image:
     p.rect(15, 4 + b, 2, 1, "6dffe0", glow=True)
     p.set(7, 2 + b, "4b958e")
     p.line(8, 9 + b, 14, 10 + b, "c9a544")
+    GEAR["marksman"](p, rank, b, frame if frame is not None else breath)
     return p.lit()
 
 
-def chemist(frame: int | None, breath: int = 0) -> Image:
+def chemist(frame: int | None, breath: int = 0, rank: int = 0) -> Image:
     """Toxic brewer: twin-filter gas mask, stained coat and a bubbling tank on the back."""
     p = Paint()
     b = bob(frame, breath)
@@ -364,7 +368,107 @@ def chemist(frame: int | None, breath: int = 0) -> Image:
     p.ellipse(17.2, 8.6 + b, 1.6, 1.6, "8b8f86")
     p.set(12, 9 + b, "4a4d46")
     p.set(17, 8 + b, "4a4d46")
+    GEAR["chemist"](p, rank, b, frame if frame is not None else breath)
     return p.lit()
+
+
+# --- hero ranks ----------------------------------------------------------------------
+# Every rank (1..5) adds one more piece of gear on top of the previous ones, so a hero grows
+# visibly with their level: a patch, a shoulder piece, kit on the body, headgear, a gold mark.
+MAX_RANK = 5
+GOLD, GOLD_LIGHT = "e8be4c", "ffe08a"
+
+
+def gear_wanderer(p: Paint, rank: int, b: int, tick: int) -> None:
+    if rank >= 1:  # red armband on the far sleeve
+        p.rect(7, 14 + b, 2, 1, "cf563b")
+    if rank >= 2:  # riveted shoulder plate
+        p.rows(10 + b, [(13, 17), (13, 18), (14, 17)], "7f8a8e")
+        p.rect(14, 10 + b, 3, 1, "c3cbce")
+    if rank >= 3:  # bandolier with brass rounds
+        p.line(9, 12 + b, 15, 17 + b, "5a3d29")
+        for x, y in ((10, 13), (12, 15), (14, 16)):
+            p.set(x, y + b, "e8be6c")
+    if rank >= 4:  # red hat band and a pale feather
+        p.rect(9, 4 + b, 8, 1, "b94231")
+        p.line(9, 3 + b, 7, 1 + b, "efe6cc")
+    if rank >= 5:  # gold star on the chest, the scarf tip glows
+        p.set(10, 12 + b, GOLD_LIGHT, glow=True)
+        p.set(9, 13 + b, GOLD)
+        p.set(11, 13 + b, GOLD)
+        p.rect(4, 11 + b + (0, 1, 2, 1, 0, -1)[tick % 6], 2, 1, "ff9a6a", glow=True)
+
+
+def gear_spark(p: Paint, rank: int, b: int, tick: int) -> None:
+    if rank >= 1:  # red bandana at the neck
+        p.rect(9, 10 + b, 6, 1, "e0503c")
+        p.set(8, 11 + b, "b83a2c")
+    if rank >= 2:  # brass shoulder guard
+        p.rect(13, 11 + b, 3, 2, "c99a3e")
+        p.set(14, 11 + b, "f0d07a")
+    if rank >= 3:  # a second, blue antenna on the pack
+        p.rect(6, 6 + b, 1, 5, "8a8f98")
+        p.set(6, 5 + b, "8ff0e0" if tick % 2 else "3a8f86", glow=bool(tick % 2))
+    if rank >= 4:  # head lamp
+        p.rect(9, 2 + b, 2, 2, "f2f2d0", glow=True)
+    if rank >= 5:  # glowing coil belt
+        p.rect(8, 18 + b, 8, 1, "6ae0ff", glow=True)
+        p.set(11 + tick % 3, 18 + b, "e8ffff", glow=True)
+
+
+def gear_bruiser(p: Paint, rank: int, b: int, tick: int) -> None:
+    if rank >= 1:  # red patch on the leather
+        p.rect(5, 15 + b, 2, 2, "c0533a")
+    if rank >= 2:  # spikes on the tyre shoulder
+        for x, y in ((3, 7), (6, 6), (9, 7)):
+            p.set(x, y + b, "d8dde2")
+    if rank >= 3:  # a second, gold chain
+        p.line(7, 15 + b, 16, 17 + b, GOLD)
+    if rank >= 4:  # horns on the mask
+        p.rect(8, 1 + b, 1, 2, "d8dde2")
+        p.rect(16, 1 + b, 1, 2, "d8dde2")
+    if rank >= 5:  # a burning core in the chest plate
+        p.rect(11, 12 + b, 2, 2, "ff9a3c", glow=True)
+        p.set(11 + tick % 2, 12 + b, "ffe0a0", glow=True)
+
+
+def gear_marksman(p: Paint, rank: int, b: int, tick: int) -> None:
+    if rank >= 1:  # brass clasp on the cloak
+        p.rect(5, 14 + b, 2, 2, "c9a544")
+    if rank >= 2:  # leather shoulder piece
+        p.rect(11, 10 + b, 5, 2, "8a744c")
+        p.rect(12, 10 + b, 3, 1, "b39a68")
+    if rank >= 3:  # quiver of rounds on the back
+        p.rect(3, 10 + b, 2, 6, "6b452b")
+        p.set(3, 9 + b, "d8dde2")
+        p.set(4, 9 + b, "d8dde2")
+    if rank >= 4:  # a pale feather on the hood
+        p.line(9, 2 + b, 6, 4 + b, "efe6cc")
+    if rank >= 5:  # gold trim along the cloak hem
+        p.rect(4, 20 + b, 10, 1, GOLD, glow=bool(tick % 2))
+
+
+def gear_chemist(p: Paint, rank: int, b: int, tick: int) -> None:
+    if rank >= 1:  # a pink vial on the belt
+        p.rect(16, 16 + b, 1, 3, "ff7ad8", glow=True)
+    if rank >= 2:  # steel shoulder guard
+        p.rect(14, 10 + b, 4, 3, "8b8f86")
+        p.rect(15, 10 + b, 2, 1, "c2c6bd")
+    if rank >= 3:  # brass gauge on the tank
+        p.rect(4, 6 + b, 3, 2, "e8c93c")
+        p.set(5 - tick % 2, 6 + b, "fff2a0", glow=True)
+    if rank >= 4:  # glowing spores on the hood
+        p.set(9, 2 + b, "c8ff6a", glow=True)
+        p.set(13, 1 + b, "c8ff6a", glow=True)
+    if rank >= 5:  # glowing marks on the coat
+        for x, y in ((9, 19), (15, 18), (10, 21)):
+            p.set(x, y + b, "6ee04a", glow=True)
+
+
+GEAR: dict[str, Callable[[Paint, int, int, int], None]] = {
+    "wanderer": gear_wanderer, "spark": gear_spark, "bruiser": gear_bruiser,
+    "marksman": gear_marksman, "chemist": gear_chemist,
+}
 
 
 HEROES: dict[str, tuple[Callable[..., Image], str, int]] = {

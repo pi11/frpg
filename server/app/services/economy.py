@@ -41,6 +41,20 @@ def run_reward(
     return round_half_up(total)
 
 
+def hero_xp(
+    rules: Mapping[str, Any], duration: int, elites: int, boss_killed: bool,
+    multiplier: float = 1.0,
+) -> int:
+    """Experience the run's hero earns: base, full minutes, mini-bosses and the boss."""
+    total = float(rules["base"])
+    total += (duration // 60) * float(rules["perMinute"])
+    total += elites * float(rules["perElite"])
+    if boss_killed:
+        total += float(rules["bossBonus"])
+    total *= multiplier
+    return round_half_up(total)
+
+
 def accepted_elites(
     location: Mapping[str, Any], enemies: Mapping[str, Mapping[str, Any]],
     kills_by_type: Mapping[str, int], duration: int,

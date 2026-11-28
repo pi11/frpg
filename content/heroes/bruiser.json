@@ -37,5 +37,139 @@
     "headStart": 0,
     "buffDuration": 0,
     "landmarkSpeed": 0
-  }
+  },
+  "ranks": [
+    {
+      "stats": [
+        {
+          "stat": "maxHp",
+          "mod": "flat",
+          "value": 15
+        }
+      ],
+      "trait": {
+        "name": "Толстая шкура",
+        "description": "Удар по Молоту с шансом 15 % лечит 3 % здоровья.",
+        "trigger": {
+          "type": "hurt",
+          "params": {
+            "chance": 0.15,
+            "cooldownMs": 3000
+          }
+        },
+        "effect": {
+          "type": "heal",
+          "params": {
+            "fraction": 0.03
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "armor",
+          "mod": "flat",
+          "value": 1
+        }
+      ],
+      "trait": {
+        "name": "Разгон",
+        "description": "Первые 20 секунд забега Молот быстрее на 30.",
+        "trigger": {
+          "type": "start",
+          "params": {}
+        },
+        "effect": {
+          "type": "buff",
+          "params": {
+            "stat": "moveSpeed",
+            "amount": 30,
+            "durationMs": 20000
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "thorns",
+          "mod": "flat",
+          "value": 3
+        }
+      ],
+      "trait": {
+        "name": "Землетряс",
+        "description": "Каждые 120 убийств обычные враги замирают на 1,5 с.",
+        "trigger": {
+          "type": "kills",
+          "params": {
+            "every": 120
+          }
+        },
+        "effect": {
+          "type": "freeze",
+          "params": {
+            "durationMs": 1500
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "maxHp",
+          "mod": "flat",
+          "value": 20
+        }
+      ],
+      "trait": {
+        "name": "Упрямство",
+        "description": "Когда здоровья меньше 25 %, броня +6 на 8 секунд (раз в 1,5 минуты).",
+        "trigger": {
+          "type": "lowHp",
+          "params": {
+            "below": 0.25,
+            "cooldownMs": 90000
+          }
+        },
+        "effect": {
+          "type": "buff",
+          "params": {
+            "stat": "armor",
+            "amount": 6,
+            "durationMs": 8000
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "armor",
+          "mod": "flat",
+          "value": 1
+        },
+        {
+          "stat": "damage",
+          "mod": "flat",
+          "value": 1
+        }
+      ],
+      "trait": {
+        "name": "Таран",
+        "description": "Смерть мини-босса или босса лечит 20 % здоровья.",
+        "trigger": {
+          "type": "eliteKill",
+          "params": {}
+        },
+        "effect": {
+          "type": "heal",
+          "params": {
+            "fraction": 0.2
+          }
+        }
+      }
+    }
+  ]
 }

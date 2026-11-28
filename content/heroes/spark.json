@@ -37,5 +37,140 @@
     "headStart": 0,
     "buffDuration": 0,
     "landmarkSpeed": 0
-  }
+  },
+  "ranks": [
+    {
+      "stats": [
+        {
+          "stat": "duration",
+          "mod": "flat",
+          "value": 0.05
+        }
+      ],
+      "trait": {
+        "name": "Искрение",
+        "description": "Каждые 100 убийств — разряд вокруг: 25 урона.",
+        "trigger": {
+          "type": "kills",
+          "params": {
+            "every": 100
+          }
+        },
+        "effect": {
+          "type": "blast",
+          "params": {
+            "damage": 25,
+            "radius": 70
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "area",
+          "mod": "flat",
+          "value": 0.04
+        }
+      ],
+      "trait": {
+        "name": "Перегрузка",
+        "description": "Удар по Искре с шансом 20 % замораживает врагов на 0,8 с.",
+        "trigger": {
+          "type": "hurt",
+          "params": {
+            "chance": 0.2,
+            "cooldownMs": 5000
+          }
+        },
+        "effect": {
+          "type": "freeze",
+          "params": {
+            "durationMs": 800
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "maxHp",
+          "mod": "flat",
+          "value": 10
+        }
+      ],
+      "trait": {
+        "name": "Заземление",
+        "description": "Раз в 45 секунд на 3 секунды пули врагов не ранят.",
+        "trigger": {
+          "type": "timer",
+          "params": {
+            "everyMs": 45000
+          }
+        },
+        "effect": {
+          "type": "bullet_shield",
+          "params": {
+            "durationMs": 3000
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "attackSpeed",
+          "mod": "flat",
+          "value": 0.03
+        }
+      ],
+      "trait": {
+        "name": "Подзарядка",
+        "description": "Новый уровень на 6 секунд ускоряет атаки на 15 %.",
+        "trigger": {
+          "type": "levelUp",
+          "params": {}
+        },
+        "effect": {
+          "type": "buff",
+          "params": {
+            "stat": "attackSpeed",
+            "amount": 0.15,
+            "durationMs": 6000
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "luck",
+          "mod": "flat",
+          "value": 0.05
+        },
+        {
+          "stat": "duration",
+          "mod": "flat",
+          "value": 0.05
+        }
+      ],
+      "trait": {
+        "name": "Шаровая молния",
+        "description": "Раз в 30 секунд — разряд вокруг: 35 урона.",
+        "trigger": {
+          "type": "timer",
+          "params": {
+            "everyMs": 30000
+          }
+        },
+        "effect": {
+          "type": "blast",
+          "params": {
+            "damage": 35,
+            "radius": 110
+          }
+        }
+      }
+    }
+  ]
 }

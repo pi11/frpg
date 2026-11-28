@@ -36,6 +36,10 @@ export interface Profile {
   speeds: Record<string, number[]>;
   /** Best boss win speed (percent) per location and hero. */
   wins: Record<string, Record<string, number>>;
+  /** Hero experience not spent yet, per hero (missing from servers before hero ranks). */
+  hero_xp?: Record<string, number>;
+  /** Bought hero ranks per hero (0 when missing). */
+  hero_ranks?: Record<string, number>;
   /** One-run boosts bought for emeralds; the next run takes them all. */
   boosts: string[];
   identities: { provider: string; subject: string }[];
@@ -67,6 +71,8 @@ export interface RunFinish {
   status: 'finished';
   reward_caps: number;
   reward_emeralds: number;
+  /** Experience the run's hero earned (missing from servers before hero ranks). */
+  hero_xp?: number;
   /** Newly earned; their emeralds are claimed in the shelter. */
   achievements: string[];
   flags: string[];
@@ -97,6 +103,13 @@ export function buyUpgrade(id: string, expectedVersion: number): Promise<Profile
 
 export function buyUnlock(id: string, expectedVersion: number): Promise<Profile> {
   return request<Profile>(`/unlocks/${encodeURIComponent(id)}/buy`, {
+    method: 'POST', body: JSON.stringify({ expected_version: expectedVersion }),
+  }, true);
+}
+
+/** One more rank for a hero, paid with that hero's own experience. */
+export function buyHeroRank(heroId: string, expectedVersion: number): Promise<Profile> {
+  return request<Profile>(`/heroes/${encodeURIComponent(heroId)}/rank`, {
     method: 'POST', body: JSON.stringify({ expected_version: expectedVersion }),
   }, true);
 }

@@ -10,6 +10,10 @@ import {
   BlastEffect, BuffEffect, CapsEffect, ChestEffect, BulletShieldEffect,
   FreezeEffect, HealEffect, MagnetEffect, XpEffect,
 } from './pickups/effects';
+import {
+  EliteKillTrigger, HurtTrigger, KillsTrigger, LevelUpTrigger, LowHpTrigger, StartTrigger, TimerTrigger,
+  type TraitTrigger,
+} from './traits/triggers';
 import type { EnemyBehavior, PickupEffect, WeaponBehavior } from './types';
 import { AuraWeaponBehavior } from './weapons/Aura';
 import { BarrageWeaponBehavior } from './weapons/Barrage';
@@ -60,4 +64,15 @@ export const pickupEffects: Record<string, PickupEffect<unknown> | undefined> = 
   xp: new XpEffect() as PickupEffect<unknown>,
   freeze: new FreezeEffect() as PickupEffect<unknown>,
   bullet_shield: new BulletShieldEffect() as PickupEffect<unknown>,
+};
+
+/** When hero rank traits fire; what they do is a pickup effect (not `chest`). */
+export const traitTriggers: Record<string, TraitTrigger<unknown> | undefined> = {
+  start: new StartTrigger() as TraitTrigger<unknown>,
+  timer: new TimerTrigger() as TraitTrigger<unknown>,
+  kills: new KillsTrigger() as TraitTrigger<unknown>,
+  eliteKill: new EliteKillTrigger() as TraitTrigger<unknown>,
+  levelUp: new LevelUpTrigger() as TraitTrigger<unknown>,
+  lowHp: new LowHpTrigger() as TraitTrigger<unknown>,
+  hurt: new HurtTrigger() as TraitTrigger<unknown>,
 };

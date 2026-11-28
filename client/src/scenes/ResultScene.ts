@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { finishRun, type RunSummary } from '../api/game';
+import { finishRun, type RunFinish, type RunSummary } from '../api/game';
 import { ATLAS } from '../assets';
 import { getCatalog } from '../content/catalog';
 import { runReward } from '../economy';
@@ -17,6 +17,7 @@ export interface ResultData {
   runId: string;
   bossKilled: boolean;
   locationId: string;
+  heroId: string;
   /** Extra share of earned caps from one-run boosts (the server applies the same). */
   rewardBonus?: number;
   /** Reward multiplier of the chosen difficulty (the server applies the same). */
@@ -174,6 +175,17 @@ export class ResultScene extends Phaser.Scene {
     else void this.settle();
   }
 
+  /** Experience of the run's hero, and a hint when it is enough for the next rank. */
+  private heroXpLine(response: RunFinish): string {
+    const gained = response.hero_xp ?? 0;
+    const hero = getCatalog().heroes[this.result.heroId];
+    if (!gained || !hero) return '';
+    const total = response.profile.hero_xp?.[hero.id] ?? gained;
+    const cost = getCatalog().balance.heroXp.rankCosts[response.profile.hero_ranks?.[hero.id] ?? 0];
+    const ready = cost !== undefined && total >= cost ? ' — хватает на новый уровень' : '';
+    return `\n${hero.name}: +${gained} опыта (${total})${ready}`;
+  }
+
   private async settle(): Promise<void> {
     if (this.sending || this.settled) return;
     this.sending = true;
@@ -201,7 +213,7 @@ export class ResultScene extends Phaser.Scene {
         `Награда: +${response.reward_caps} монет${
           response.reward_emeralds ? `, +${response.reward_emeralds} изумрудов` : ''
         }\nВсего: ${response.profile.caps} монет, ${response.profile.emeralds} изумрудов${note}${
-          earned.length ? `\nДостижений: ${earned.length}, награда в убежище` : ''}`,
+          earned.length ? `\nДостижений: ${earned.length}, награда в убежище` : ''}${this.heroXpLine(response)}`,
       );
       this.recordLabel.setText(response.contract
         ? `${this.result.contract?.name ?? 'Контракт'}: ${response.contract.done

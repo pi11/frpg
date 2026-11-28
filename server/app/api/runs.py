@@ -23,6 +23,7 @@ from app.services.economy import (
     accepted_elites,
     difficulty_reward,
     emerald_reward,
+    hero_xp,
     new_milestones,
     record_win,
     run_reward,
@@ -96,6 +97,8 @@ class RunFinishResponse(BaseModel):
     status: Literal["finished"] = "finished"
     reward_caps: int
     reward_emeralds: int
+    #: Experience the run's hero earned; spent on hero ranks in the shelter.
+    hero_xp: int = 0
     achievements: list[str]
     flags: list[str]
     #: Personal record view; None for autopilot runs and contracts, which do not set records.
@@ -191,6 +194,7 @@ async def finish_run(
         return RunFinishResponse(
             reward_caps=run.reward_caps or 0,
             reward_emeralds=((run.summary or {}).get("accepted") or {}).get("emeralds", 0),
+            hero_xp=accepted.get("hero_xp", 0),
             achievements=((run.summary or {}).get("accepted") or {}).get("achievements", []),
             flags=run.flags,
             record=RunRecord(**saved) if saved else None,
@@ -304,6 +308,13 @@ async def finish_run(
         ),
     )
     elites = accepted_elites({"events": events}, known_enemies, body.kills_by_type, duration)
+    gained_xp = hero_xp(
+        content.balance["heroXp"], duration, elites, boss_killed,
+        difficulty_reward(content.balance["speeds"], run.speed),
+    )
+    hero_points: dict[str, int] = dict(data.get("hero_xp", {}))
+    hero_points[run.hero_id] = hero_points.get(run.hero_id, 0) + gained_xp
+    data = {**data, "hero_xp": hero_points}
     if not body.autopilot:
         daily_rules = content.balance["daily"]
         day = game_day(now, daily_rules)
@@ -328,6 +339,7 @@ async def finish_run(
             "duration_seconds": duration, "kills": kills, "wave_reached": wave,
             "boss_killed": boss_killed, "picked_caps": picked_caps,
             "emeralds": emeralds, "achievements": achievements, "speed": run.speed,
+            "hero_xp": gained_xp,
             "boosts": list(run.boosts), "record": record, "mode": run.mode,
             "contract": contract_result,
         },
@@ -338,7 +350,8 @@ async def finish_run(
     profile.data = data
     await session.commit()
     return RunFinishResponse(
-        reward_caps=reward, reward_emeralds=emeralds, achievements=achievements, flags=flags,
+        reward_caps=reward, reward_emeralds=emeralds, hero_xp=gained_xp,
+        achievements=achievements, flags=flags,
         record=RunRecord(**record) if record else None,
         contract=ContractResult(**contract_result) if contract_result else None,
         profile=await profile_response(session, user, profile),

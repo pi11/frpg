@@ -423,6 +423,18 @@ def ray(frame: int) -> Image:
     return c.pixels
 
 
+def rank() -> Image:
+    """Hero rank chevrons: shows a fired hero trait in the HUD and ranks in the shelter."""
+    c = Canvas(12, 12)
+    for top, code in ((2, "y"), (6, "o")):
+        for x in range(10):
+            y = top + abs(x - 4.5) * 0.6
+            c.rect(x + 1, round(y), 1, 2, code)
+    c.set(5, 2, "w")
+    c.set(6, 2, "w")
+    return c.outlined()
+
+
 def lock() -> Image:
     def draw(c: Canvas) -> None:
         c.rect(5, 2, 6, 2, "m")
@@ -444,6 +456,7 @@ def frames() -> dict[str, Image]:
         "projectiles/rail_slug": rail_slug(), "projectiles/needle": needle(),
         "projectiles/tracer": tracer(), "projectiles/ice_shard": ice_shard(),
         "projectiles/shell": shell(), "ui/emerald": emerald(), "ui/lock": lock(),
+        "ui/rank": rank(),
     }
     for maker in (rail_gun, rotary_gun, needle_sphere, mortar, cryo_cannon, beam_cutter,
                   gravity_trap, sentry_turret):

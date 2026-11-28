@@ -53,3 +53,18 @@ export function emeraldReward(
   for (const mark of milestones) if (input.passed.includes(mark.atSecond)) total += mark.amount;
   return total;
 }
+
+export type HeroXpRules = Omit<BalanceDefinition['heroXp'], 'rankCosts'>;
+
+/** Experience the run's hero earns: base, full minutes, mini-bosses and the boss. */
+export function heroXp(
+  rules: HeroXpRules,
+  input: { duration: number; elites: number; bossKilled: boolean; multiplier: number },
+): number {
+  let total = rules.base;
+  total += Math.floor(input.duration / 60) * rules.perMinute;
+  total += input.elites * rules.perElite;
+  if (input.bossKilled) total += rules.bossBonus;
+  total *= input.multiplier;
+  return roundHalfUp(total);
+}

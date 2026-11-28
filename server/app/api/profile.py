@@ -24,8 +24,8 @@ from app.services.economy import (
 from app.services.tokens import current_user, utcnow
 
 router = APIRouter(tags=["profile"], responses={
-    401: {"model": ErrorResponse}, 404: {"model": ErrorResponse},
-    409: {"model": ErrorResponse},
+    401: {"model": ErrorResponse}, 403: {"model": ErrorResponse},
+    404: {"model": ErrorResponse}, 409: {"model": ErrorResponse},
 })
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 UserDep = Annotated[User, Depends(current_user)]
@@ -61,6 +61,10 @@ class ProfileResponse(BaseModel):
     speeds: dict[str, list[int]]
     #: Best boss win speed per location and hero.
     wins: dict[str, dict[str, int]]
+    #: Hero experience not spent yet, per hero.
+    hero_xp: dict[str, int]
+    #: Bought hero ranks (0..len(balance.heroXp.rankCosts)), per hero.
+    hero_ranks: dict[str, int]
     #: One-run boosts bought for emeralds; the next run takes them all.
     boosts: list[str]
     identities: list[IdentityResponse]
@@ -105,6 +109,8 @@ async def profile_response(session: AsyncSession, user: User, profile: Profile) 
             for location in get_content().category("locations")
         },
         wins=data.get("wins", {}),
+        hero_xp=data.get("hero_xp", {}),
+        hero_ranks=data.get("hero_ranks", {}),
         boosts=list(data.get("boosts", [])),
         identities=[IdentityResponse(provider=item.provider, subject=item.subject)
                     for item in identities],
@@ -200,6 +206,49 @@ async def buy_unlock(
         update(Profile).where(
             Profile.user_id == user.id, Profile.version == body.expected_version,
         ).values(version=Profile.version + 1, data=data).returning(Profile.user_id)
+    )
+    if changed.scalar_one_or_none() is None:
+        raise ApiError(409, ErrorCode.conflict, "Профиль изменился. Обновите данные")
+    await session.commit()
+    await session.refresh(profile)
+    return await profile_response(session, user, profile)
+
+
+@router.post("/heroes/{hero_id}/rank", response_model=ProfileResponse)
+async def buy_hero_rank(
+    hero_id: str, body: BuyRequest, user: UserDep, session: SessionDep,
+) -> ProfileResponse:
+    """Raises a hero by one rank for that hero's own experience."""
+    content = get_content()
+    heroes = content.category("heroes")
+    if hero_id not in heroes:
+        raise ApiError(404, ErrorCode.not_found, "Герой не найден")
+    profile = await session.scalar(
+        select(Profile).where(Profile.user_id == user.id).with_for_update()
+    )
+    if profile is None:
+        raise ApiError(404, ErrorCode.not_found, "Профиль не найден")
+    if profile.version != body.expected_version:
+        raise ApiError(409, ErrorCode.conflict, "Профиль изменился. Обновите данные")
+    data = dict(profile.data or {})
+    if hero_id not in unlocked_heroes(heroes, data):
+        raise ApiError(403, ErrorCode.locked, "Герой ещё не открыт")
+    costs = [int(cost) for cost in content.balance["heroXp"]["rankCosts"]]
+    ranks: dict[str, int] = dict(data.get("hero_ranks", {}))
+    points: dict[str, int] = dict(data.get("hero_xp", {}))
+    rank = ranks.get(hero_id, 0)
+    if rank >= len(costs):
+        raise ApiError(409, ErrorCode.conflict, "Достигнут максимальный уровень")
+    if points.get(hero_id, 0) < costs[rank]:
+        raise ApiError(409, ErrorCode.conflict, "Недостаточно опыта героя")
+    points[hero_id] = points.get(hero_id, 0) - costs[rank]
+    ranks[hero_id] = rank + 1
+    changed = await session.execute(
+        update(Profile).where(
+            Profile.user_id == user.id, Profile.version == body.expected_version,
+        ).values(
+            version=Profile.version + 1, data={**data, "hero_xp": points, "hero_ranks": ranks},
+        ).returning(Profile.user_id)
     )
     if changed.scalar_one_or_none() is None:
         raise ApiError(409, ErrorCode.conflict, "Профиль изменился. Обновите данные")

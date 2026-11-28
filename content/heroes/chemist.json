@@ -37,5 +37,137 @@
     "headStart": 0,
     "buffDuration": 0.3,
     "landmarkSpeed": 0
-  }
+  },
+  "ranks": [
+    {
+      "stats": [
+        {
+          "stat": "regen",
+          "mod": "flat",
+          "value": 0.1
+        }
+      ],
+      "trait": {
+        "name": "Испарения",
+        "description": "Раз в 40 секунд — ядовитое облачко вокруг: 15 урона.",
+        "trigger": {
+          "type": "timer",
+          "params": {
+            "everyMs": 40000
+          }
+        },
+        "effect": {
+          "type": "blast",
+          "params": {
+            "damage": 15,
+            "radius": 60
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "radResist",
+          "mod": "flat",
+          "value": 0.1
+        }
+      ],
+      "trait": {
+        "name": "Реактив",
+        "description": "Каждое повышение уровня лечит 8 % здоровья.",
+        "trigger": {
+          "type": "levelUp",
+          "params": {}
+        },
+        "effect": {
+          "type": "heal",
+          "params": {
+            "fraction": 0.08
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "area",
+          "mod": "flat",
+          "value": 0.04
+        }
+      ],
+      "trait": {
+        "name": "Ферментация",
+        "description": "Каждые 120 убийств — десятая часть опыта до следующего уровня.",
+        "trigger": {
+          "type": "kills",
+          "params": {
+            "every": 120
+          }
+        },
+        "effect": {
+          "type": "xp",
+          "params": {
+            "fraction": 0.1
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "buffDuration",
+          "mod": "flat",
+          "value": 0.1
+        }
+      ],
+      "trait": {
+        "name": "Стимулятор",
+        "description": "Когда здоровья меньше 35 %, регенерация +3 на 6 секунд (раз в минуту).",
+        "trigger": {
+          "type": "lowHp",
+          "params": {
+            "below": 0.35,
+            "cooldownMs": 60000
+          }
+        },
+        "effect": {
+          "type": "buff",
+          "params": {
+            "stat": "regen",
+            "amount": 3,
+            "durationMs": 6000
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "maxHp",
+          "mod": "flat",
+          "value": 10
+        },
+        {
+          "stat": "regen",
+          "mod": "flat",
+          "value": 0.15
+        }
+      ],
+      "trait": {
+        "name": "Споры",
+        "description": "Смерть мини-босса или босса замораживает врагов на 1,2 с.",
+        "trigger": {
+          "type": "eliteKill",
+          "params": {}
+        },
+        "effect": {
+          "type": "freeze",
+          "params": {
+            "durationMs": 1200
+          }
+        }
+      }
+    }
+  ]
 }

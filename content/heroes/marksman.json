@@ -38,5 +38,145 @@
     "headStart": 0,
     "buffDuration": 0,
     "landmarkSpeed": 0
-  }
+  },
+  "ranks": [
+    {
+      "stats": [
+        {
+          "stat": "critChance",
+          "mod": "flat",
+          "value": 0.02
+        }
+      ],
+      "trait": {
+        "name": "Холодный расчёт",
+        "description": "Смерть мини-босса или босса на 10 секунд даёт +10 % шанса крита.",
+        "trigger": {
+          "type": "eliteKill",
+          "params": {}
+        },
+        "effect": {
+          "type": "buff",
+          "params": {
+            "stat": "critChance",
+            "amount": 0.1,
+            "durationMs": 10000
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "moveSpeed",
+          "mod": "flat",
+          "value": 5
+        }
+      ],
+      "trait": {
+        "name": "Трофеи",
+        "description": "Каждые 80 убийств находит 2–4 монеты.",
+        "trigger": {
+          "type": "kills",
+          "params": {
+            "every": 80
+          }
+        },
+        "effect": {
+          "type": "caps",
+          "params": {
+            "amount": [
+              2,
+              4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "critDamage",
+          "mod": "flat",
+          "value": 0.08
+        }
+      ],
+      "trait": {
+        "name": "Охотничий азарт",
+        "description": "Раз в минуту урон +4 на 8 секунд.",
+        "trigger": {
+          "type": "timer",
+          "params": {
+            "everyMs": 60000
+          }
+        },
+        "effect": {
+          "type": "buff",
+          "params": {
+            "stat": "damage",
+            "amount": 4,
+            "durationMs": 8000
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "dodge",
+          "mod": "flat",
+          "value": 0.02
+        }
+      ],
+      "trait": {
+        "name": "Уход с линии",
+        "description": "Удар по Ласке с шансом 25 % на 2,5 с делает её неуязвимой для пуль.",
+        "trigger": {
+          "type": "hurt",
+          "params": {
+            "chance": 0.25,
+            "cooldownMs": 8000
+          }
+        },
+        "effect": {
+          "type": "bullet_shield",
+          "params": {
+            "durationMs": 2500
+          }
+        }
+      }
+    },
+    {
+      "stats": [
+        {
+          "stat": "critChance",
+          "mod": "flat",
+          "value": 0.02
+        },
+        {
+          "stat": "pickupRadius",
+          "mod": "flat",
+          "value": 8
+        }
+      ],
+      "trait": {
+        "name": "Выстрел в упор",
+        "description": "Когда здоровья меньше 30 %, взрыв вокруг: 50 урона (раз в 45 секунд).",
+        "trigger": {
+          "type": "lowHp",
+          "params": {
+            "below": 0.3,
+            "cooldownMs": 45000
+          }
+        },
+        "effect": {
+          "type": "blast",
+          "params": {
+            "damage": 50,
+            "radius": 80
+          }
+        }
+      }
+    }
+  ]
 }

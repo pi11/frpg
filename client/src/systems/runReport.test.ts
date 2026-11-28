@@ -9,7 +9,7 @@ function profile(overrides: Partial<Profile> = {}): Profile {
     achievements_unclaimed: [], daily: { date: '', resets_at: '', quests: [] }, milestones: {}, version: 1,
     schema_version: 1, best_time_s: 0, upgrades: {}, runs_count: 1, bosses_killed: [],
     unlocked_locations: ['shelter_outskirts'], unlocked_heroes: ['wanderer'], open_items: [], speeds: {},
-    wins: {}, boosts: [], identities: [], ...overrides,
+    wins: {}, hero_xp: {}, hero_ranks: {}, boosts: [], identities: [], ...overrides,
   };
 }
 

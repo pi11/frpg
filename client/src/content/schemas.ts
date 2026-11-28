@@ -68,6 +68,31 @@ const PROGRESS_UNLOCKS = [
     atSecond: z.number().int().positive() }).strict(),
 ] as const;
 
+/** A stat change: flat adds, percent adds to the multiplier (like perks and shelter upgrades). */
+export const StatEffectSchema = z.object({
+  stat: StatKeySchema,
+  mod: z.enum(['flat', 'percent']),
+  value: z.number(),
+}).strict();
+export type StatEffect = z.infer<typeof StatEffectSchema>;
+
+/**
+ * One hero rank, bought with that hero's own experience (balance.heroXp.rankCosts). Ranks add
+ * up: rank 3 has the stats and traits of ranks 1–3. The trait fires on its `trigger`
+ * (behaviors/traits) and then applies a pickup effect (behaviors/pickups, not `chest`).
+ * The hero looks different on every rank: the atlas holds `<sprite>_r<rank>`.
+ */
+export const HeroRankSchema = z.object({
+  stats: z.array(StatEffectSchema).min(1),
+  trait: z.object({
+    name: z.string().min(1),
+    description: z.string().min(1),
+    trigger: z.object({ type: z.string().min(1), params: z.record(z.string(), z.unknown()).default({}) }).strict(),
+    effect: z.object({ type: z.string().min(1), params: z.record(z.string(), z.unknown()).default({}) }).strict(),
+  }).strict(),
+}).strict();
+export type HeroRank = z.infer<typeof HeroRankSchema>;
+
 export const HeroSchema = z.object({
   id: IdSchema,
   name: z.string().min(1),
@@ -79,6 +104,7 @@ export const HeroSchema = z.object({
     z.object({ type: z.literal('default') }).strict(), ...PROGRESS_UNLOCKS,
   ]),
   baseStats: StatsSchema,
+  ranks: z.array(HeroRankSchema).default([]),
 }).strict();
 export type HeroDefinition = z.infer<typeof HeroSchema>;
 
@@ -488,11 +514,7 @@ export const BoostSchema = z.object({
   sprite: spriteKey('boosts'),
   emeralds: z.number().int().positive(),
   /** Added to the hero's stats for the run, like shelter upgrades. */
-  effects: z.array(z.object({
-    stat: StatKeySchema,
-    mod: z.enum(['flat', 'percent']),
-    value: z.number(),
-  }).strict()),
+  effects: z.array(StatEffectSchema),
   /** Extra share of the earned caps (not the picked-up ones); the server applies it. */
   rewardBonus: z.number().positive().max(2).optional(),
 }).strict().refine((item) => item.effects.length > 0 || item.rewardBonus !== undefined,
@@ -599,6 +621,18 @@ export const BalanceSchema = z.object({
     rewardMultiplier: z.number().min(1),
   }).strict()).min(1),
   xp: z.object({ base: z.number().positive(), growth: z.number().positive() }).strict(),
+  /**
+   * Hero experience after a run (server/app/services/economy.py hero_xp): base, per full
+   * minute, per accepted mini-boss and for the boss, times the difficulty reward multiplier.
+   * `rankCosts[n]` is the price of rank n + 1; heroes have as many ranks as there are prices.
+   */
+  heroXp: z.object({
+    base: z.number().int().nonnegative(),
+    perMinute: z.number().int().nonnegative(),
+    perElite: z.number().int().nonnegative(),
+    bossBonus: z.number().int().nonnegative(),
+    rankCosts: z.array(z.number().int().positive()).min(1),
+  }).strict(),
   reward: z.object({
     base: z.number().nonnegative(),
     perSecond: z.number().nonnegative(),
