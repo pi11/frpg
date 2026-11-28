@@ -7,7 +7,7 @@ install:
 dev:
 	bash scripts/dev.sh
 
-# Admin rights: make admin WHO=<user id or sign-in email>; make admin-revoke WHO=...; make admins
+# Admin rights: make admin WHO=<user id, sign-in email or tg:<Telegram id>>; make admin-revoke WHO=...; make admins
 admin:
 	cd server && uv run --locked python -m app.services.admin grant "$(WHO)"
 

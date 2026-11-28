@@ -1,11 +1,12 @@
 """Grant or revoke admin rights from the server shell.
 
-    python -m app.services.admin grant <user id | email>
-    python -m app.services.admin revoke <user id | email>
+    python -m app.services.admin grant <user id | email | tg:telegram id>
+    python -m app.services.admin revoke <user id | email | tg:telegram id>
     python -m app.services.admin list
 
 The user id is shown in the shelter settings and in the admin panel; an email works when the
-account signs in by mail. Every change goes to admin_actions.
+account signs in by mail, and tg:<numeric Telegram id> when it signs in through the bot.
+Every change goes to admin_actions.
 """
 
 import argparse
@@ -21,13 +22,18 @@ from app.models.auth import AuthIdentity, User
 
 
 async def find_user(session: AsyncSession, who: str) -> User | None:
-    """A user by id, or by an email they sign in with."""
+    """A user by id, by an email they sign in with or by tg:<Telegram id>."""
+    who = who.strip()
+    if who.lower().startswith("tg:"):
+        provider, subject = "telegram", who[3:].strip()
+    else:
+        provider, subject = "email", who.lower()
     try:
         return await session.get(User, uuid.UUID(who))
     except ValueError:
         pass
     identity = await session.scalar(select(AuthIdentity).where(
-        AuthIdentity.provider == "email", AuthIdentity.subject == who.strip().lower(),
+        AuthIdentity.provider == provider, AuthIdentity.subject == subject,
     ))
     return None if identity is None else await session.get(User, identity.user_id)
 
@@ -56,7 +62,9 @@ async def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.services.admin")
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("grant", "revoke"):
-        commands.add_parser(name).add_argument("user", help="user id or sign-in email")
+        commands.add_parser(name).add_argument(
+            "user", help="user id, sign-in email or tg:<Telegram id>",
+        )
     commands.add_parser("list")
     args = parser.parse_args(argv)
 

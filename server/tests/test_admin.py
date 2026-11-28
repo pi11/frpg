@@ -28,14 +28,19 @@ async def new_admin(api: dict[str, object]) -> tuple[dict[str, object], dict[str
 
 
 @pytest.mark.anyio
-async def test_shell_command_grants_by_id_or_email_and_logs(api: dict[str, object]) -> None:
+async def test_shell_command_grants_by_id_email_or_telegram(api: dict[str, object]) -> None:
     client: httpx.AsyncClient = api["client"]  # type: ignore[assignment]
     factory: async_sessionmaker[AsyncSession] = api["factory"]  # type: ignore[assignment]
     pair = (await client.post("/api/v1/auth/guest")).json()
     user_id = UUID(pair["user_id"])
     async with factory() as session:
         session.add(AuthIdentity(user_id=user_id, provider="email", subject="boss@example.com"))
+        session.add(AuthIdentity(user_id=user_id, provider="telegram", subject="123456789"))
         await session.commit()
+        by_telegram = await find_user(session, " TG: 123456789 ")
+        assert by_telegram is not None and by_telegram.id == user_id
+        assert await find_user(session, "tg:987654321") is None
+        assert await find_user(session, "123456789") is None
         assert await find_user(session, "nobody@example.com") is None
         assert await find_user(session, "not-an-id") is None
         found = await find_user(session, " Boss@Example.com ")
