@@ -67,7 +67,7 @@ export class HudScene extends Phaser.Scene {
     this.barWidth = portrait ? 96 : 132;
     this.buffY = portrait ? 56 : 40;
     this.bossLine = portrait
-      ? { x: 20, y: height - 66, width: width - 40 } : { x: 177, y: height - 22, width: 170 };
+      ? { x: 20, y: height - 66, width: width - 40 } : { x: 177, y: height - 46, width: 170 };
     const right = this.barWidth + 34;
     this.add.rectangle(cx, top / 2, width, top, COLORS.panel, 0.82);
     this.add.rectangle(cx, top, width, 1, COLORS.panelBorder, 0.7);
@@ -81,7 +81,7 @@ export class HudScene extends Phaser.Scene {
       backgroundColor: '#08120bcc', padding: { x: 4, y: 2 }, align: 'center', wordWrap: { width: width - 24 },
     })).setOrigin(0.5, 0).setVisible(false);
     this.stats = this.add.text(portrait ? 6 : right, portrait ? 27 : 15, '', textStyle(8, COLORS.text));
-    this.fps = this.add.text(6, height - (portrait ? 92 : 48), '', textStyle(8, COLORS.dim));
+    this.fps = this.add.text(6, height - (portrait ? 92 : 72), '', textStyle(8, COLORS.dim));
     const money = portrait ? { x: right + 4, y: 19 } : { x: 350, y: 13 };
     this.add.image(money.x, money.y, ATLAS, 'ui/cap');
     this.emeraldIcon = this.add.image(money.x + 54, money.y, ATLAS, 'ui/emerald');
@@ -111,8 +111,9 @@ export class HudScene extends Phaser.Scene {
     // On a phone held upright the top line (HP and level) reaches the right edge, so pause and
     // full screen move down to the free corner right of the weapon slots.
     const buttonsY = portrait ? height - 33 : 4;
-    // Landscape: above the boss name and bar in the middle of the bottom edge.
-    this.addTempoButtons(portrait ? 170 : cx, portrait ? height - 31 : height - 60);
+    // Landscape: in the middle of the bottom edge, between weapons and perks (the boss bar sits
+    // above them). Upright: in the bottom row just left of full screen and pause, clear of perks.
+    this.addTempoButtons(portrait ? width - 92 : cx, portrait ? height - 31 : height - 20);
     const pauseButton = this.add.text(width - 28, buttonsY + 2, 'II', textStyle(8, COLORS.bright, {
       backgroundColor: '#1d3322', padding: { x: 5, y: 4 },
     })).setInteractive({ useHandCursor: true });

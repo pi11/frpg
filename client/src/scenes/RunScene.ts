@@ -17,7 +17,7 @@ import { isReached, newRecord, type RunRecord } from '../systems/achievements';
 import { autopilotDirection, type Threat } from '../systems/autopilot';
 import { keepAwake } from '../platform/wakeLock';
 import { settings } from '../settings';
-import { refillBudget, softCap } from '../systems/limits';
+import { enemyPace, refillBudget, softCap } from '../systems/limits';
 import { Rng } from '../systems/rng';
 import { availableEvolutions, evolutionSource, type EvolutionOption } from '../systems/evolutions';
 import { COLORS, textStyle } from '../ui/theme';
@@ -168,16 +168,21 @@ class SpriteMob implements Mob {
   /** Damage a mini-boss or boss may still take now; refills over time. */
   lossBudget = Infinity;
 
-  constructor(readonly sprite: Phaser.Physics.Arcade.Sprite, readonly uid: number) {}
+  /** `pace` scales every velocity the behaviors set; they read velocities back unscaled. */
+  constructor(readonly sprite: Phaser.Physics.Arcade.Sprite, readonly uid: number,
+    private readonly pace: () => number) {}
 
   get x(): number { return this.sprite.x; }
   get y(): number { return this.sprite.y; }
-  get velocityX(): number { return (this.sprite.body as Phaser.Physics.Arcade.Body).velocity.x; }
-  get velocityY(): number { return (this.sprite.body as Phaser.Physics.Arcade.Body).velocity.y; }
+  get velocityX(): number { return (this.sprite.body as Phaser.Physics.Arcade.Body).velocity.x / this.pace(); }
+  get velocityY(): number { return (this.sprite.body as Phaser.Physics.Arcade.Body).velocity.y / this.pace(); }
   get speed(): number { return this.definition.stats.speed * this.speedMultiplier; }
   get hpFraction(): number { return Math.max(0, this.hp / this.maxHp); }
 
-  setVelocity(x: number, y: number): void { this.sprite.setVelocity(x, y); }
+  setVelocity(x: number, y: number): void {
+    const pace = this.pace();
+    this.sprite.setVelocity(x * pace, y * pace);
+  }
 
   telegraph(on: boolean): void {
     this.telegraphing = on;
@@ -234,6 +239,8 @@ export class RunScene extends Phaser.Scene {
   chest: ChestData = { granted: [], caps: 0 };
   /** Chests opened in this run by pickup id, for chests with a per-run limit of upgrades. */
   private readonly chestsOpened = new Map<string, number>();
+  /** Factor of enemy velocities this frame: movementScale, lower at the start (earlyEnemyPace). */
+  private enemyPace = 1;
 
   private catalog!: Catalog;
   private heroDefinition!: HeroDefinition;
@@ -357,6 +364,7 @@ export class RunScene extends Phaser.Scene {
     this.weapons = new Map([[hero.startingWeapon, this.newWeaponState()]]);
     this.ownedPassives = new Map();
     this.chestsOpened.clear();
+    this.enemyPace = enemyPace(this.catalog.balance.run, 0);
     this.shelterUpgrades = { ...data.upgrades };
     this.boosts = (data.boosts ?? []).flatMap((id) => this.catalog.boosts[id] ?? []);
     this.killsByType = {};
@@ -457,7 +465,7 @@ export class RunScene extends Phaser.Scene {
     this.enemies = this.createPool(firstEnemy.sprite, limits.enemyLimit);
     this.enemies.getChildren().forEach((item, index) => {
       const sprite = item as Phaser.Physics.Arcade.Sprite;
-      const mob = new SpriteMob(sprite, index);
+      const mob = new SpriteMob(sprite, index, () => this.enemyPace);
       sprite.setData('mob', mob);
       this.mobs.push(mob);
     });
@@ -583,8 +591,9 @@ export class RunScene extends Phaser.Scene {
         const shot = this.hostileShots.getFirstDead(false) as Phaser.Physics.Arcade.Sprite | null;
         if (!shot) return;
         shot.setTexture(ATLAS, sprite).enableBody(true, from.x, from.y, true, true);
-        shot.setVelocity(vx, vy).setRotation(Math.atan2(vy, vx)).setDepth(9);
-        shot.setData('damage', damage).setData('expiresAt', this.elapsedMs + lifetimeMs);
+        const scale = this.catalog.balance.run.movementScale;
+        shot.setVelocity(vx * scale, vy * scale).setRotation(Math.atan2(vy, vx)).setDepth(9);
+        shot.setData('damage', damage).setData('expiresAt', this.elapsedMs + lifetimeMs / scale);
         playSfx('sfx/enemy_shot', 0.5);
       },
       explode: (mob, radius, damage) => {
@@ -666,6 +675,7 @@ export class RunScene extends Phaser.Scene {
     if (this.finished) return;
     const delta = frameDelta * this.timeScale();
     this.elapsedMs += delta;
+    this.enemyPace = enemyPace(this.catalog.balance.run, this.elapsedMs / 1000);
     this.combat.now = this.elapsedMs;
     this.enemyContext.now = this.elapsedMs;
     this.view.seconds = Math.floor(this.elapsedMs / 1000);
@@ -976,7 +986,9 @@ export class RunScene extends Phaser.Scene {
     this.recordMovement(x, y, delta);
     const length = Math.hypot(x, y);
     const { softMoveSpeed, softMoveSpeedFactor } = this.catalog.balance.run;
-    const speed = softCap(this.stat('moveSpeed'), softMoveSpeed, softMoveSpeedFactor) * (1 - this.hazardSlow);
+    const { movementScale } = this.catalog.balance.run;
+    const speed = softCap(this.stat('moveSpeed'), softMoveSpeed, softMoveSpeedFactor) * (1 - this.hazardSlow)
+      * movementScale;
     this.hero.setVelocity(length > 0 ? (x / length) * speed : 0,
       length > 0 ? (y / length) * speed : 0);
     const sprite = this.heroDefinition.sprite;
@@ -1358,6 +1370,10 @@ export class RunScene extends Phaser.Scene {
   }
 
   private spawnProjectile(spec: ProjectileSpec): void {
+    // Slower shots fly longer, so every weapon keeps its range; mines and other standing ones
+    // keep their time.
+    const scale = spec.vx || spec.vy ? this.catalog.balance.run.movementScale : 1;
+    const flight = (ms: number) => ms / scale;
     const bullet = this.projectiles.getFirstDead(false) as Phaser.Physics.Arcade.Sprite | null;
     if (!bullet) return;
     bullet.setTexture(ATLAS, spec.sprite);
@@ -1365,17 +1381,17 @@ export class RunScene extends Phaser.Scene {
     (bullet.body as Phaser.Physics.Arcade.Body).setSize(bullet.width, bullet.height);
     (bullet.getData('hits') as Set<number>).clear();
     bullet.setData('damage', spec.damage).setData('pierce', spec.pierce).setData('source', this.firing)
-      .setData('expiresAt', this.elapsedMs + spec.lifetimeMs)
+      .setData('expiresAt', this.elapsedMs + flight(spec.lifetimeMs))
       .setData('blastRadius', spec.blastRadius ?? 0).setData('turnRate', spec.turnRate ?? 0)
-      .setData('returnAt', spec.returnAfterMs === undefined ? 0 : this.elapsedMs + spec.returnAfterMs)
+      .setData('returnAt', spec.returnAfterMs === undefined ? 0 : this.elapsedMs + flight(spec.returnAfterMs))
       .setData('chillMs', spec.chillMs ?? 0)
-      .setData('returnSpeed', spec.returnSpeed ?? 0).setData('returning', false);
+      .setData('returnSpeed', (spec.returnSpeed ?? 0) * scale).setData('returning', false);
     bullet.stop();
     for (const name of ['spin', 'idle', 'burn']) {
       const key = animationKey(spec.sprite, name);
       if (this.anims.exists(key)) bullet.play({ key, repeat: -1 });
     }
-    bullet.setVelocity(spec.vx, spec.vy).setRotation(Math.atan2(spec.vy, spec.vx));
+    bullet.setVelocity(spec.vx * scale, spec.vy * scale).setRotation(Math.atan2(spec.vy, spec.vx));
   }
 
   private consumeBullet(bullet: Phaser.Physics.Arcade.Sprite): void {

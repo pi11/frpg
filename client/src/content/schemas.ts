@@ -549,6 +549,16 @@ export const BalanceSchema = z.object({
     timeScale: z.number().positive().max(1),
     /** The «×2» button in a run multiplies the pace by this; the server allows it in its time check. */
     fastForward: z.number().min(1),
+    /**
+     * Speed of everything that moves (hero, enemies, shots) without touching time: cooldowns,
+     * waves and the timer stay. Moving shots live longer by the same factor, so ranges stay.
+     */
+    movementScale: z.number().gt(0).max(1),
+    /** Enemies start at `factor` of their speed and reach it at `fullAtSecond`, linearly. */
+    earlyEnemyPace: z.object({
+      factor: z.number().gt(0).max(1),
+      fullAtSecond: z.number().positive(),
+    }).strict(),
     levelUpTimeoutMs: z.number().positive(),
     maxDodge: z.number().min(0).max(1),
     critMultiplier: z.number().min(1),

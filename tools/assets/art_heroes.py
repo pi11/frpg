@@ -122,40 +122,58 @@ def bob(frame: int | None, breath: int) -> int:
 # --- heroes ---------------------------------------------------------------------------
 
 def wanderer(frame: int | None, breath: int = 0) -> Image:
-    """Dust coat, wide hat, a long red scarf in the wind and a rifle on the back."""
+    """Weathered trail scout: short brim, split duster, satchel and a ready pistol."""
     p = Paint()
     b = bob(frame, breath)
-    wave = (frame if frame is not None else breath) or 0
+    tick = (frame if frame is not None else breath) or 0
     s = swing(frame)
-    legs(p, frame, "5a4b3a", "43372c", "3a2a20", "201612")
-    p.line(5, 21 + b, 16, 7 + b, "6b4a2e", 2)  # rifle on the back
-    p.line(13, 11 + b, 17, 6 + b, "7d828c")
-    p.rows(11 + b, [(8, 14), (7, 15), (7, 15), (7, 15), (7, 15), (7, 15), (7, 15), (6, 15),
-                    (6, 16), (5, 16), (5, 16)], "8d7347")  # coat
-    p.rows(18 + b, [(5, 9), (5, 9), (4, 9), (4, 8)], "7b6239")  # back tail
-    p.rows(19 + b, [(13, 16), (14, 17 + (s > 0)), (14, 17 + (s > 0))], "9a8051")
-    p.rect(11, 13 + b, 1, 8, "5f4a2c")
-    p.rect(7, 17 + b, 9, 1, "3f2c1e")  # belt
-    p.rect(12, 17 + b, 2, 1, "e0b453")
-    p.rect(8, 13 + b, 2, 2, "a88d5c")
-    p.rect(13, 18 + b, 2, 2, "5f4a2c")
-    # scarf
-    p.rows(10 + b, [(8, 15), (8, 15)], "b8432f")
-    tail = (0, 1, 2, 1, 0, -1)[wave % 6]
-    p.line(8, 11 + b, 4, 11 + b + tail // 2, "b8432f", 2)
-    p.line(4, 11 + b + tail // 2, 1, 12 + b + tail, "9c3426", 2)
-    arm(p, (9, 13 + b), (8 - s, 18 + b), "80683f", "c98f68")
-    arm(p, (15, 13 + b), (17 + s // 2, 17 + b), "9a8051", "dba27c")
-    # head and hat
-    p.rows(6 + b, [(9, 15), (9, 16), (9, 16), (9, 15)], "dba27c")
-    p.rect(9, 6 + b, 2, 4, "5b3a24")
-    p.rect(14, 7 + b, 1, 1, "2a1a14")
-    p.rect(12, 9 + b, 4, 1, "a5694a")
-    p.rows(1 + b, [(10, 14), (9, 15), (9, 15)], "7a5c36")
-    p.rect(9, 4 + b, 7, 1, "3f2c1e")
-    p.rows(5 + b, [(5, 19), (4, 20)], "8f6d41")
-    p.rect(9, 6 + b, 8, 1, "5e4527")
-    p.rect(11, 2 + b, 1, 2, "5e4527")
+    flap = (0, 1, 2, 1, 0, -1)[tick % 6]
+
+    # Dark trousers and separated boots stay visible beneath the coat when walking.
+    legs(p, frame, "303d42", "253238", "49392e", "201e20", hips=(9, 14), top=18)
+    p.rect(5, 12 + b, 4, 7, "3b4a49")  # canvas satchel behind the body
+    p.rect(5, 17 + b, 5, 2, "657260")
+    p.rect(6, 18 + b, 2, 1, "d4ad63")
+
+    # A split hem moves with the stride rather than covering both legs as one block.
+    p.rows(10 + b, [(8, 14), (7, 15), (7, 16), (7, 16), (7, 16), (7, 16),
+                    (7, 16), (7, 16), (6, 16)], "aa8058")
+    p.rows(19 + b, [(6, 10), (5 - (flap > 0), 10), (5 - (flap > 0), 9)], "704d37")
+    p.rows(19 + b, [(13, 17), (14, 17 + (s > 0)), (14, 16 + (s > 0))], "aa7951")
+    p.rect(11, 13 + b, 2, 8, "594339")  # opening between coat panels
+    p.rect(13, 12 + b, 2, 6, "c99a69")
+    p.line(8, 11 + b, 14, 17 + b, "d1b27b")  # satchel strap
+    p.rect(8, 17 + b, 8, 2, "493b32")
+    p.rect(12, 17 + b, 2, 2, "e8be6c")  # brass buckle
+    p.rect(15, 18 + b, 2, 3, "58443b")  # holster
+
+    # One cool shoulder panel breaks up the sand-coloured coat.
+    p.rows(10 + b, [(7, 10), (6, 10), (6, 9), (6, 9)], "405456")
+    p.rect(6, 11 + b, 2, 1, "718381")
+    arm(p, (8, 13 + b), (6 - s, 17 + b), "52625b", "3c3430")
+    hand_x, hand_y = 16 + s // 2, 16 + b - s // 2
+    arm(p, (15, 12 + b), (hand_x, hand_y), "a87953", "4b3d36")
+    p.rect(hand_x + 1, hand_y - 1, 3, 2, "4b4d4e")  # compact pistol
+    p.rect(hand_x + 3, hand_y - 1, 4, 1, "a7afb0")
+    p.rect(hand_x + 1, hand_y + 1, 1, 2, "292e32")
+
+    # A shorter scarf frames the face; its loose end changes shape across frames.
+    p.rows(9 + b, [(9, 15), (8, 15)], "cf563b")
+    p.rect(9, 9 + b, 5, 1, "ed8960")
+    p.line(8, 10 + b, 5, 11 + b + flap, "b94231", 2)
+    p.rect(4, 11 + b + flap, 2, 1, "e1714e")
+
+    # The smaller, tilted hat leaves the face and its expression readable.
+    p.rows(5 + b, [(10, 15), (9, 16), (9, 16), (9, 16)], "d9a17a")
+    p.rect(9, 6 + b, 2, 3, "4c3029")
+    p.rect(15, 7 + b, 1, 1, "222329")  # eye
+    p.set(16, 8 + b, "a46d52")  # nose
+    p.rect(11, 8 + b, 3, 1, "b77960")
+    p.rows(1 + b, [(11, 14), (10, 15), (9, 15), (9, 16)], "51453a")
+    p.rect(10, 2 + b, 4, 1, "8c7860")
+    p.rect(9, 4 + b, 8, 1, "a77c50")
+    p.rect(6, 5 + b, 13, 1, "3e3935")
+    p.rect(9, 5 + b, 8, 1, "9c7048")
     return p.lit()
 
 

@@ -35,7 +35,12 @@
     "bossMaxLossPerSecond": 0.02,
     "levelUpTimeoutMs": 10000,
     "timeScale": 0.8,
-    "fastForward": 2
+    "fastForward": 2,
+    "movementScale": 0.75,
+    "earlyEnemyPace": {
+      "factor": 0.8,
+      "fullAtSecond": 120
+    }
   },
   "xp": {
     "base": 5,
