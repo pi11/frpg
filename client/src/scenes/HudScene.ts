@@ -305,15 +305,15 @@ export class HudScene extends Phaser.Scene {
   }
 
   /**
-   * «×1» and «×2» at the bottom: fast forward on top of the chosen speed. The choice is kept in
+   * «×1» and «×1,5» at the bottom: fast forward on top of the chosen speed. The choice is kept in
    * this browser for the next runs; T switches it from the keyboard.
    */
   private addTempoButtons(centerX: number, y: number): void {
-    const fast = this.add.text(centerX + 16, y, `×${this.run.fastForward}`, textStyle(8, COLORS.bright, {
-      padding: { x: 5, y: 4 },
-    })).setOrigin(0.5, 0).setInteractive({ useHandCursor: true });
-    const normal = this.add.text(centerX - 16, y, '×1', textStyle(8, COLORS.bright, { padding: { x: 5, y: 4 } }))
-      .setOrigin(0.5, 0).setInteractive({ useHandCursor: true });
+    const label = `×${String(this.run.fastForward).replace('.', ',')}`;
+    const normal = this.add.text(centerX - 1, y, '×1', textStyle(8, COLORS.bright, { padding: { x: 5, y: 4 } }))
+      .setOrigin(1, 0).setInteractive({ useHandCursor: true });
+    const fast = this.add.text(centerX + 1, y, label, textStyle(8, COLORS.bright, { padding: { x: 5, y: 4 } }))
+      .setOrigin(0, 0).setInteractive({ useHandCursor: true });
     const paint = (): void => {
       const on = this.run.view.tempo > 1;
       normal.setBackgroundColor(on ? '#1d3322' : '#4fa85a').setColor(on ? COLORS.dim : '#08120b');

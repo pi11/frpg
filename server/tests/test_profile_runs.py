@@ -698,9 +698,9 @@ async def test_time_check_allows_the_in_run_fast_forward_but_not_more(
     auth = headers((await client.post("/api/v1/auth/guest")).json())
     run_rules = get_content().balance["run"]
     grace = get_content().balance["reward"]["durationGraceSeconds"]
-    fast = int(run_rules["fastForward"])
+    fast = float(run_rules["fastForward"])
     played = 100  # game seconds at the normal pace
-    for claimed, clamped in ((played * fast, False), (played * fast + grace + 40, True)):
+    for claimed, clamped in ((int(played * fast), False), (int(played * fast) + grace + 40, True)):
         started = (await client.post("/api/v1/runs/start", json={
             "location_id": "shelter_outskirts", "hero_id": "wanderer"}, headers=auth)).json()
         async with factory() as session:

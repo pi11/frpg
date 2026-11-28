@@ -217,7 +217,7 @@ async def finish_run(
     wall_seconds = max(0.0, (now - as_utc(run.started_at)).total_seconds())
     max_duration = min(
         schedule["durationSeconds"],
-        # The in-run «×2» button may have been on the whole time.
+        # The in-run fast forward button may have been on the whole time.
         int(wall_seconds * run.speed / 100 * content.balance["run"]["timeScale"]
             * content.balance["run"]["fastForward"])
         + rules["durationGraceSeconds"],
