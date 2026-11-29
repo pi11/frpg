@@ -7,6 +7,7 @@
     "location": "dark_forest"
   },
   "rewardMultiplier": 3.5,
+  "enemyScale": 1.25,
   "emeralds": {
     "elite": 4,
     "boss": 10,

@@ -7,6 +7,7 @@
     "location": "shelter_outskirts"
   },
   "rewardMultiplier": 1.5,
+  "enemyScale": 1.05,
   "emeralds": {
     "elite": 2,
     "boss": 5,

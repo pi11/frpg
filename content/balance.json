@@ -33,7 +33,7 @@
     "softMoveSpeedFactor": 0.4,
     "eliteMaxLossPerSecond": 0.08,
     "bossMaxLossPerSecond": 0.02,
-    "levelUpTimeoutMs": 10000,
+    "levelUpTimeoutMs": 15000,
     "timeScale": 0.8,
     "fastForward": 1.5,
     "movementScale": 0.675,
@@ -43,8 +43,9 @@
     }
   },
   "xp": {
-    "base": 5,
-    "growth": 1.33
+    "base": 6,
+    "perLevel": 1,
+    "curve": 0.3
   },
   "heroXp": {
     "base": 5,

@@ -19,6 +19,7 @@ import { keepAwake } from '../platform/wakeLock';
 import { settings } from '../settings';
 import { enemyPace, refillBudget, softCap } from '../systems/limits';
 import { HeroTraits, rankSprite, rankStats } from '../systems/heroRanks';
+import { xpToNext } from '../systems/xpCurve';
 import type { TraitEvent } from '../behaviors/traits/triggers';
 import { Rng } from '../systems/rng';
 import { availableEvolutions, evolutionSource, type EvolutionOption } from '../systems/evolutions';
@@ -429,7 +430,7 @@ export class RunScene extends Phaser.Scene {
     Object.assign(this.view, {
       speed: (data.speed ?? 100) / 100,
       hp: this.stat('maxHp'), maxHp: this.stat('maxHp'), xp: 0,
-      nextXp: this.catalog.balance.xp.base, level: 1, kills: 0, caps: 0,
+      nextXp: xpToNext(this.catalog.balance.xp, 1), level: 1, kills: 0, caps: 0,
       seconds: Math.floor(this.elapsedMs / 1000), wave: this.waveIndex + 1,
       enemyCount: 0, projectileCount: 0, seed: data.seed, boss: null, warning: '',
       rerolls: Math.floor(this.stat('rerolls')), revives: Math.floor(this.stat('revives')), buffs: [], emeralds: 0, toast: '', objective: '', tempo: 1,
@@ -1080,7 +1081,7 @@ export class RunScene extends Phaser.Scene {
     const speed = definition.role === 'normal' ? this.currentWave().speedMultiplier : 1;
     const mob = sprite.getData('mob') as SpriteMob;
     mob.reset(definition, definition.stats.hp * multiplier * this.catalog.balance.run.enemyHpMultiplier
-      * this.difficulty.enemyHp, speed);
+      * this.difficulty.enemyHp * this.location.enemyScale, speed);
     if (definition.role !== 'normal') mob.lossBudget = mob.maxHp * this.maxLoss(definition);
     const walk = animationKey(definition.sprite, 'walk');
     // A frozen enemy dies with its animation paused; the pooled sprite must start clean.
@@ -2249,9 +2250,7 @@ export class RunScene extends Phaser.Scene {
     this.view.xp -= this.view.nextXp;
     this.view.level += 1;
     this.traitEvent({ type: 'levelUp' });
-    this.view.nextXp = Math.ceil(
-      this.catalog.balance.xp.base * this.catalog.balance.xp.growth ** (this.view.level - 1),
-    );
+    this.view.nextXp = xpToNext(this.catalog.balance.xp, this.view.level);
     this.choices = this.rollChoices();
     if (!this.choices.length) return false;
     playSfx('sfx/level_up');
@@ -2360,7 +2359,8 @@ export class RunScene extends Phaser.Scene {
       this.label('МИМО', COLORS.dim);
       return false;
     }
-    const scaled = damage * this.catalog.balance.run.enemyDamageMultiplier * this.difficulty.enemyDamage;
+    const scaled = damage * this.catalog.balance.run.enemyDamageMultiplier * this.difficulty.enemyDamage
+      * this.location.enemyScale;
     this.hurt(Math.max(1, scaled - this.stat('armor')));
     return true;
   }

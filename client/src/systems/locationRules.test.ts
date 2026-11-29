@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getCatalog } from '../content/catalog';
 import { fogPhase, hazardTickDamage, StructureFinder, TurretField, type FogRule, type TurretRule } from './locationRules';
+import { orderedLocations } from '../content/locations';
 import { generateChunk, structureAt } from './WorldDecor';
 
 const catalog = getCatalog();
@@ -110,5 +111,12 @@ describe('location rules in content', () => {
       else if (location.id === 'military_base') expect(type).toBe('turrets');
       else expect(type).toBeUndefined();
     }
+  });
+});
+
+describe('location enemy scale', () => {
+  it('rises by 5 % with every next location', () => {
+    const scales = orderedLocations(getCatalog()).map((location) => location.enemyScale);
+    scales.forEach((scale, index) => expect(scale).toBeCloseTo(1 + 0.05 * index));
   });
 });

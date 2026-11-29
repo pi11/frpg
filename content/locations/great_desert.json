@@ -7,6 +7,7 @@
     "location": "frozen_pass"
   },
   "rewardMultiplier": 5,
+  "enemyScale": 1.35,
   "emeralds": {
     "elite": 6,
     "boss": 12,

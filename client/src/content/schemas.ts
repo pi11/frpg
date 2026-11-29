@@ -345,6 +345,8 @@ export const LocationSchema = z.object({
   ]),
   /** Multiplies the earned reward (not the picked-up caps); checked by the server. */
   rewardMultiplier: z.number().positive(),
+  /** Multiplies enemy HP and damage here: each next location is a little harder. */
+  enemyScale: z.number().positive().default(1),
   /** Emeralds per mini-boss, per boss, and extra for the first boss kill; granted by the server. */
   emeralds: z.object({
     elite: z.number().int().nonnegative(),
@@ -620,7 +622,10 @@ export const BalanceSchema = z.object({
     /** Multiplies the caps earned in the run (picked-up caps are not multiplied). */
     rewardMultiplier: z.number().min(1),
   }).strict()).min(1),
-  xp: z.object({ base: z.number().positive(), growth: z.number().positive() }).strict(),
+  /** XP for the next level: base + perLevel·(L−1) + curve·(L−1)², rounded up. */
+  xp: z.object({
+    base: z.number().positive(), perLevel: z.number().nonnegative(), curve: z.number().nonnegative(),
+  }).strict(),
   /**
    * Hero experience after a run (server/app/services/economy.py hero_xp): base, per full
    * minute, per accepted mini-boss and for the boss, times the difficulty reward multiplier.
