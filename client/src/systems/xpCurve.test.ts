@@ -3,12 +3,13 @@ import { getCatalog } from '../content/catalog';
 import { xpToNext } from './xpCurve';
 
 describe('xpToNext', () => {
-  const rules = { base: 6, perLevel: 1, curve: 0.3 };
+  const rules = { base: 6, perLevel: 1, curve: 0.3, cube: 0.025 };
 
-  it('follows base + perLevel·step + curve·step², rounded up', () => {
+  it('follows base + perLevel·s + curve·s² + cube·s³, rounded up', () => {
     expect(xpToNext(rules, 1)).toBe(6);
     expect(xpToNext(rules, 2)).toBe(8);
-    expect(xpToNext(rules, 11)).toBe(46);
+    expect(xpToNext(rules, 11)).toBe(71);
+    expect(xpToNext({ ...rules, cube: 0 }, 11)).toBe(46);
   });
 
   it('never shrinks and grows slower than the old exponent late in a run', () => {

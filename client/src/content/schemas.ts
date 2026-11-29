@@ -622,9 +622,10 @@ export const BalanceSchema = z.object({
     /** Multiplies the caps earned in the run (picked-up caps are not multiplied). */
     rewardMultiplier: z.number().min(1),
   }).strict()).min(1),
-  /** XP for the next level: base + perLevel·(L−1) + curve·(L−1)², rounded up. */
+  /** XP for the next level: base + perLevel·s + curve·s² + cube·s³ with s = L−1, rounded up. */
   xp: z.object({
     base: z.number().positive(), perLevel: z.number().nonnegative(), curve: z.number().nonnegative(),
+    cube: z.number().nonnegative().default(0),
   }).strict(),
   /**
    * Hero experience after a run (server/app/services/economy.py hero_xp): base, per full

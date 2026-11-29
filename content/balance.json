@@ -45,7 +45,8 @@
   "xp": {
     "base": 6,
     "perLevel": 1,
-    "curve": 0.3
+    "curve": 0.3,
+    "cube": 0.025
   },
   "heroXp": {
     "base": 5,
